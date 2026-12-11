@@ -1,7 +1,6 @@
 import utils
-
-# Import modul ditambahkan di sini setelah modulnya selesai, contoh:
-# from kategori_perhitungan import view as view_perhitungan
+from kategori_perhitungan import view as view_perhitungan
+from role import view as view_role
 
 
 def tampilkan_menu_utama() -> None:
@@ -9,19 +8,24 @@ def tampilkan_menu_utama() -> None:
     utils.bersihkan_layar()
     while True:
         print("\n=== KASIR MIE GACOAN ===")
-        # Tambahkan pilihan modul di sini, contoh:
-        # print("1. Kelola Kategori Perhitungan")
+        print("1. Kelola Kategori Perhitungan")
+        print("2. Kelola Role")
         print("0. Keluar")
 
         pilihan: str = input("Pilih menu: ").strip()
 
-        # Tambahkan pemanggilan modul di sini, contoh:
-        # if pilihan == "1":
-        #     utils.bersihkan_layar()
-        #     view_perhitungan.tampilkan_menu_perhitungan()
+        # Kelola Kategori Perhitungan
+        if pilihan == "1":
+            utils.bersihkan_layar()
+            view_perhitungan.tampilkan_menu_perhitungan()
+
+        # Kelola Role
+        elif pilihan == "2":
+            utils.bersihkan_layar()
+            view_role.tampilkan_menu_role()
 
         # Keluar dari program
-        if pilihan == "0":
+        elif pilihan == "0":
             utils.bersihkan_layar()
             print("Terima kasih, sampai jumpa!")
             break
