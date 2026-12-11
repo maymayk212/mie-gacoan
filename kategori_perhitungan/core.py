@@ -96,3 +96,38 @@ def cari_perhitungan_nama(keterangan: str) -> tuple[tipe_perhitungan, str]:
         return {}, f"Kategori perhitungan dengan keterangan {keterangan} tidak ditemukan."
     else:
         return hasil, "Data ditemukan."
+
+
+# Menambahkan data baru yang diterima dari view
+def tambah_perhitungan(keterangan: str) -> tuple[bool, str]:
+
+    # Menghilangkan spasi lebih di awal atau akhir teks
+    nama_bersih: str = keterangan.strip()
+
+    # Validasi 1: Keterangan tidak boleh kosong
+    if not nama_bersih:
+        return False, "Gagal Tambah: Keterangan tidak boleh kosong"
+
+    # Validasi 2: Keterangan tidak boleh sama
+    for info in daftar_perhitungan.values():
+        nama_ada: str = info["keterangan"].lower()
+        if nama_ada == nama_bersih.lower():
+            return False, f"Gagal Tambah: Kategori perhitungan {nama_bersih} sudah terdaftar"
+
+    # Pemberian nilai ID secara otomatis (auto-increment)
+    if not daftar_perhitungan:
+        id_baru: int = 1
+    else:
+        semua_id = daftar_perhitungan.keys()
+        id_terbesar: int = max(semua_id)
+        id_baru: int = id_terbesar + 1
+
+    # Data baru ditambahkan ke daftar
+    daftar_perhitungan[id_baru] = {"keterangan": nama_bersih}
+
+    # Perbarui file json
+    if not simpan_data(daftar_perhitungan):
+        del daftar_perhitungan[id_baru]
+        return False, "Gagal Tambah: Data tidak bisa disimpan ke file JSON"
+
+    return True, f"Kategori perhitungan {nama_bersih} berhasil ditambahkan dengan ID {id_baru}."
