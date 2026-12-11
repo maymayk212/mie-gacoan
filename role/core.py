@@ -131,3 +131,48 @@ def tambah_role(nama_role: str) -> tuple[bool, str]:
         return False, "Gagal Tambah: Data tidak bisa disimpan ke file JSON"
 
     return True, f"Role {nama_bersih} berhasil ditambahkan dengan ID {id_baru}."
+
+
+# Mengubah data dari data yang diterima view
+def ubah_role(id_role: int, nama_baru: str) -> tuple[bool, str]:
+
+    # Validasi 1: ID harus ada di dalam daftar
+    if id_role not in daftar_role:
+        return False, f"Gagal Ubah: Role dengan ID {id_role} tidak ditemukan"
+
+    # Menghilangkan spasi lebih di awal atau akhir teks
+    nama_bersih: str = nama_baru.strip()
+
+    # Validasi 2: Nama role baru tidak boleh kosong
+    if not nama_bersih:
+        return False, "Gagal Ubah: Nama role tidak boleh kosong."
+
+    # Validasi 3: Periksa apakah nama role baru sudah dipakai
+    for id in daftar_role:
+        if id != id_role:
+            nama_ada: str = daftar_role[id]["nama_role"].lower()
+            if nama_ada == nama_bersih.lower():
+                return False, f"Gagal Ubah: Nama role {nama_bersih} sudah digunakan oleh ID {id}"
+
+    # Simpan perubahan setelah semua validasi lolos
+    daftar_role[id_role]["nama_role"] = nama_bersih
+
+    # Perbarui file json
+    simpan_data(daftar_role)
+
+    return True, f"Role dengan ID {id_role} berhasil diperbarui."
+
+
+def hapus_role(id_role: int) -> tuple[bool, str]:
+    # Validasi: ID harus ada di dalam daftar
+    if id_role not in daftar_role:
+        return False, f"Gagal Hapus: Role dengan ID {id_role} tidak ditemukan."
+
+    # Menghapus data di dictionary dengan keyword 'del'
+    nama_terhapus: str = daftar_role[id_role]["nama_role"]
+    del daftar_role[id_role]
+
+    # Perbarui file json
+    simpan_data(daftar_role)
+
+    return True, f"Role {nama_terhapus} ID({id_role}) berhasil dihapus."
