@@ -50,3 +50,84 @@ def muat_data() -> tipe_role:
 
 # Variable yang berisi daftar role -> dimuat dari file json
 daftar_role: tipe_role = muat_data()
+
+
+# Mengambil semua data role untuk ditampilkan ke view
+def ambil_semua_role() -> tipe_role:
+    return daftar_role
+
+
+# Mengecek apakah ID terdaftar, dipakai modul lain (User)
+def id_ada(id_role: int) -> bool:
+    return id_role in daftar_role
+
+
+# Mengembalikan data tertentu ke view berdasarkan ID
+def cari_role_id(id_role: int) -> tuple[tipe_rincian | None, str]:
+
+    # Penyajian hasil pencarian
+    if id_role not in daftar_role:
+        return None, f"Role dengan ID {id_role} tidak ditemukan."
+    else:
+        return daftar_role[id_role], "Data ditemukan."
+
+
+# Mengembalikan data tertentu ke view berdasarkan nama role
+def cari_role_nama(nama_role: str) -> tuple[tipe_role, str]:
+
+    hasil: tipe_role = {}
+
+    # Menghilangkan spasi lebih di awal atau akhir teks
+    kata_bersih: str = nama_role.strip().lower()
+
+    # Pemeriksaan input kosong
+    if not kata_bersih:
+        return {}, "Periksa kembali input Anda, tidak boleh kosong"
+
+    # Pencarian berdasarkan nama role
+    for id in daftar_role:
+        info: tipe_rincian = daftar_role[id]
+        nama: str = info["nama_role"]
+        if kata_bersih in nama.lower():
+            hasil[id] = info
+
+    # Penyajian hasil pencarian, baik ditemukan atau tidak
+    if not hasil:
+        return {}, f"Role dengan nama {nama_role} tidak ditemukan."
+    else:
+        return hasil, "Data ditemukan."
+
+
+# Menambahkan data baru yang diterima dari view
+def tambah_role(nama_role: str) -> tuple[bool, str]:
+
+    # Menghilangkan spasi lebih di awal atau akhir teks
+    nama_bersih: str = nama_role.strip()
+
+    # Validasi 1: Nama role tidak boleh kosong
+    if not nama_bersih:
+        return False, "Gagal Tambah: Nama role tidak boleh kosong"
+
+    # Validasi 2: Nama role tidak boleh sama
+    for info in daftar_role.values():
+        nama_ada: str = info["nama_role"].lower()
+        if nama_ada == nama_bersih.lower():
+            return False, f"Gagal Tambah: Role {nama_bersih} sudah terdaftar"
+
+    # Pemberian nilai ID secara otomatis (auto-increment)
+    if not daftar_role:
+        id_baru: int = 1
+    else:
+        semua_id = daftar_role.keys()
+        id_terbesar: int = max(semua_id)
+        id_baru: int = id_terbesar + 1
+
+    # Data baru ditambahkan ke daftar
+    daftar_role[id_baru] = {"nama_role": nama_bersih}
+
+    # Perbarui file json
+    if not simpan_data(daftar_role):
+        del daftar_role[id_baru]
+        return False, "Gagal Tambah: Data tidak bisa disimpan ke file JSON"
+
+    return True, f"Role {nama_bersih} berhasil ditambahkan dengan ID {id_baru}."
