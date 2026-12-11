@@ -131,3 +131,48 @@ def tambah_perhitungan(keterangan: str) -> tuple[bool, str]:
         return False, "Gagal Tambah: Data tidak bisa disimpan ke file JSON"
 
     return True, f"Kategori perhitungan {nama_bersih} berhasil ditambahkan dengan ID {id_baru}."
+
+
+# Mengubah data dari data yang diterima view
+def ubah_perhitungan(id_perhitungan: int, keterangan_baru: str) -> tuple[bool, str]:
+
+    # Validasi 1: ID harus ada di dalam daftar
+    if id_perhitungan not in daftar_perhitungan:
+        return False, f"Gagal Ubah: Kategori perhitungan dengan ID {id_perhitungan} tidak ditemukan"
+
+    # Menghilangkan spasi lebih di awal atau akhir teks
+    nama_bersih: str = keterangan_baru.strip()
+
+    # Validasi 2: Keterangan baru tidak boleh kosong
+    if not nama_bersih:
+        return False, "Gagal Ubah: Keterangan tidak boleh kosong."
+
+    # Validasi 3: Periksa apakah keterangan baru sudah dipakai
+    for id in daftar_perhitungan:
+        if id != id_perhitungan:
+            nama_ada: str = daftar_perhitungan[id]["keterangan"].lower()
+            if nama_ada == nama_bersih.lower():
+                return False, f"Gagal Ubah: Keterangan {nama_bersih} sudah digunakan oleh ID {id}"
+
+    # Simpan perubahan setelah semua validasi lolos
+    daftar_perhitungan[id_perhitungan]["keterangan"] = nama_bersih
+
+    # Perbarui file json
+    simpan_data(daftar_perhitungan)
+
+    return True, f"Kategori perhitungan dengan ID {id_perhitungan} berhasil diperbarui."
+
+
+def hapus_perhitungan(id_perhitungan: int) -> tuple[bool, str]:
+    # Validasi: ID harus ada di dalam daftar
+    if id_perhitungan not in daftar_perhitungan:
+        return False, f"Gagal Hapus: Kategori perhitungan dengan ID {id_perhitungan} tidak ditemukan."
+
+    # Menghapus data di dictionary dengan keyword 'del'
+    nama_terhapus: str = daftar_perhitungan[id_perhitungan]["keterangan"]
+    del daftar_perhitungan[id_perhitungan]
+
+    # Perbarui file json
+    simpan_data(daftar_perhitungan)
+
+    return True, f"Kategori perhitungan {nama_terhapus} ID({id_perhitungan}) berhasil dihapus."
