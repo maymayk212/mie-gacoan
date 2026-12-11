@@ -34,9 +34,12 @@ def tampilkan_menu_role() -> None:
         print("1. Tampilkan Semua")
         print("2. Cari berdasarkan ID")
         print("3. Cari berdasarkan Nama Role")
+        print("4. Tambah")
+        print("5. Ubah")
+        print("6. Hapus")
         print("0. Kembali ke Menu Utama")
 
-        pilihan: str = input("Pilih menu (0-3): ").strip()
+        pilihan: str = input("Pilih menu (0-6): ").strip()
 
         # Tampilkan semua
         if pilihan == "1":
@@ -71,6 +74,56 @@ def tampilkan_menu_role() -> None:
             else:
                 tampilkan_daftar_role(hasil)
 
+        # Tambah
+        elif pilihan == "4":
+            utils.bersihkan_layar()
+            tampilkan_daftar_role(core.ambil_semua_role())
+
+            nama_role: str = input("\nMasukkan nama role baru: ")
+
+            utils.bersihkan_layar()
+            sukses, pesan = core.tambah_role(nama_role)
+            print(f"\n{pesan}")
+
+            if sukses:
+                tampilkan_daftar_role(core.ambil_semua_role())
+
+        # Ubah
+        elif pilihan == "5":
+            utils.bersihkan_layar()
+            tampilkan_daftar_role(core.ambil_semua_role())
+
+            id_ubah: int = utils.input_angka("\nMasukkan ID yang ingin diubah: ")
+            hasil_cek, pesan_cek = core.cari_role_id(id_ubah)
+
+            if not hasil_cek:
+                utils.bersihkan_layar()
+                print(f"\n{pesan_cek}")
+                continue
+
+            nama_baru: str = input("Masukkan nama role baru: ")
+
+            utils.bersihkan_layar()
+            sukses, pesan = core.ubah_role(id_ubah, nama_baru)
+            print(f"\n{pesan}")
+
+            if sukses:
+                tampilkan_daftar_role(core.ambil_semua_role())
+
+        # Hapus
+        elif pilihan == "6":
+            utils.bersihkan_layar()
+            tampilkan_daftar_role(core.ambil_semua_role())
+
+            id_hapus: int = utils.input_angka("\nMasukkan ID yang ingin dihapus: ")
+
+            utils.bersihkan_layar()
+            sukses, pesan = core.hapus_role(id_hapus)
+            print(f"\n{pesan}")
+
+            if sukses:
+                tampilkan_daftar_role(core.ambil_semua_role())
+
         # Kembali ke menu utama
         elif pilihan == "0":
             utils.bersihkan_layar()
@@ -79,4 +132,4 @@ def tampilkan_menu_role() -> None:
         # Tidak sesuai pilihan menu
         else:
             utils.bersihkan_layar()
-            print("Pilihan tidak valid, silakan masukkan angka 0-3.")
+            print("Pilihan tidak valid, silakan masukkan angka 0-6.")
