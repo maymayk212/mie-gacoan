@@ -50,3 +50,49 @@ def muat_data() -> tipe_perhitungan:
 
 # Variable yang berisi daftar kategori perhitungan -> dimuat dari file json
 daftar_perhitungan: tipe_perhitungan = muat_data()
+
+
+# Mengambil semua data kategori perhitungan untuk ditampilkan ke view
+def ambil_semua_perhitungan() -> tipe_perhitungan:
+    return daftar_perhitungan
+
+
+# Mengecek apakah ID terdaftar, dipakai modul lain (Kategori Persentase)
+def id_ada(id_perhitungan: int) -> bool:
+    return id_perhitungan in daftar_perhitungan
+
+
+# Mengembalikan data tertentu ke view berdasarkan ID
+def cari_perhitungan_id(id_perhitungan: int) -> tuple[tipe_rincian | None, str]:
+
+    # Penyajian hasil pencarian
+    if id_perhitungan not in daftar_perhitungan:
+        return None, f"Kategori perhitungan dengan ID {id_perhitungan} tidak ditemukan."
+    else:
+        return daftar_perhitungan[id_perhitungan], "Data ditemukan."
+
+
+# Mengembalikan data tertentu ke view berdasarkan keterangan
+def cari_perhitungan_nama(keterangan: str) -> tuple[tipe_perhitungan, str]:
+
+    hasil: tipe_perhitungan = {}
+
+    # Menghilangkan spasi lebih di awal atau akhir teks
+    kata_bersih: str = keterangan.strip().lower()
+
+    # Pemeriksaan input kosong
+    if not kata_bersih:
+        return {}, "Periksa kembali input Anda, tidak boleh kosong"
+
+    # Pencarian berdasarkan keterangan
+    for id in daftar_perhitungan:
+        info: tipe_rincian = daftar_perhitungan[id]
+        nama: str = info["keterangan"]
+        if kata_bersih in nama.lower():
+            hasil[id] = info
+
+    # Penyajian hasil pencarian, baik ditemukan atau tidak
+    if not hasil:
+        return {}, f"Kategori perhitungan dengan keterangan {keterangan} tidak ditemukan."
+    else:
+        return hasil, "Data ditemukan."
