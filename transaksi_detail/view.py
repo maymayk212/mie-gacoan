@@ -40,9 +40,12 @@ def tampilkan_menu_detail() -> None:
         print("1. Tampilkan Semua")
         print("2. Cari berdasarkan ID")
         print("3. Cari berdasarkan ID Transaksi")
+        print("4. Tambah")
+        print("5. Ubah Jumlah")
+        print("6. Hapus")
         print("0. Kembali ke Menu Utama")
 
-        pilihan: str = input("Pilih menu (0-3): ").strip()
+        pilihan: str = input("Pilih menu (0-6): ").strip()
 
         # Tampilkan semua
         if pilihan == "1":
@@ -78,6 +81,59 @@ def tampilkan_menu_detail() -> None:
                 tampilkan_daftar_detail(hasil_transaksi)
                 print(f"\nTotal sub total transaksi {id_transaksi}: {core.jumlah_sub_total(id_transaksi)}")
 
+        # Tambah
+        elif pilihan == "4":
+            utils.bersihkan_layar()
+            tampilkan_daftar_detail(core.ambil_semua_detail())
+
+            id_transaksi_baru: int = utils.input_angka("\nMasukkan ID Transaksi: ")
+            id_penyajian: int = utils.input_angka("Masukkan ID Kategori Penyajian: ")
+            id_hidangan: int = utils.input_angka("Masukkan ID Hidangan: ")
+            qty: int = utils.input_angka("Masukkan jumlah: ")
+
+            utils.bersihkan_layar()
+            sukses, pesan = core.tambah_detail(id_transaksi_baru, id_penyajian, id_hidangan, qty)
+            print(f"\n{pesan}")
+
+            if sukses:
+                tampilkan_daftar_detail(core.ambil_semua_detail())
+
+        # Ubah jumlah
+        elif pilihan == "5":
+            utils.bersihkan_layar()
+            tampilkan_daftar_detail(core.ambil_semua_detail())
+
+            id_ubah: int = utils.input_angka("\nMasukkan ID yang ingin diubah jumlahnya: ")
+            hasil_cek, pesan_cek = core.cari_detail_id(id_ubah)
+
+            if not hasil_cek:
+                utils.bersihkan_layar()
+                print(f"\n{pesan_cek}")
+                continue
+
+            qty_baru: int = utils.input_angka("Masukkan jumlah baru: ")
+
+            utils.bersihkan_layar()
+            sukses, pesan = core.ubah_qty_detail(id_ubah, qty_baru)
+            print(f"\n{pesan}")
+
+            if sukses:
+                tampilkan_daftar_detail(core.ambil_semua_detail())
+
+        # Hapus
+        elif pilihan == "6":
+            utils.bersihkan_layar()
+            tampilkan_daftar_detail(core.ambil_semua_detail())
+
+            id_hapus: int = utils.input_angka("\nMasukkan ID yang ingin dihapus: ")
+
+            utils.bersihkan_layar()
+            sukses, pesan = core.hapus_detail(id_hapus)
+            print(f"\n{pesan}")
+
+            if sukses:
+                tampilkan_daftar_detail(core.ambil_semua_detail())
+
         # Kembali ke menu utama
         elif pilihan == "0":
             utils.bersihkan_layar()
@@ -86,4 +142,4 @@ def tampilkan_menu_detail() -> None:
         # Tidak sesuai pilihan menu
         else:
             utils.bersihkan_layar()
-            print("Pilihan tidak valid, silakan masukkan angka 0-3.")
+            print("Pilihan tidak valid, silakan masukkan angka 0-6.")
