@@ -110,3 +110,103 @@ def login(username: str, password: str) -> tuple[tipe_rincian | None, str]:
             return info, f"Login berhasil. Selamat datang, {info['nama']}!"
 
     return None, "Username atau password salah."
+
+
+# Menambahkan data baru yang diterima dari view
+def tambah_user(id_role: int, username: str, password: str, nama: str) -> tuple[bool, str]:
+
+    # Menghilangkan spasi lebih di awal atau akhir teks
+    username_bersih: str = username.strip()
+    password_bersih: str = password.strip()
+    nama_bersih: str = nama.strip()
+
+    # Validasi 1: Semua isian tidak boleh kosong
+    if not username_bersih or not password_bersih or not nama_bersih:
+        return False, "Gagal Tambah: Username, password, dan nama tidak boleh kosong"
+
+    # Validasi 2: Role harus terdaftar
+    if not core_role.id_ada(id_role):
+        return False, f"Gagal Tambah: Role dengan ID {id_role} tidak ditemukan"
+
+    # Validasi 3: Username tidak boleh sama
+    for info in daftar_user.values():
+        if str(info["username"]).lower() == username_bersih.lower():
+            return False, f"Gagal Tambah: Username {username_bersih} sudah terdaftar"
+
+    # Pemberian nilai ID secara otomatis (auto-increment)
+    if not daftar_user:
+        id_baru: int = 1
+    else:
+        semua_id = daftar_user.keys()
+        id_terbesar: int = max(semua_id)
+        id_baru: int = id_terbesar + 1
+
+    # Data baru ditambahkan ke daftar
+    daftar_user[id_baru] = {
+        "id_role": id_role,
+        "username": username_bersih,
+        "password": password_bersih,
+        "nama": nama_bersih,
+    }
+
+    # Perbarui file json
+    if not simpan_data(daftar_user):
+        del daftar_user[id_baru]
+        return False, "Gagal Tambah: Data tidak bisa disimpan ke file JSON"
+
+    return True, f"User {nama_bersih} berhasil ditambahkan dengan ID {id_baru}."
+
+
+# Mengubah data dari data yang diterima view
+def ubah_user(id_user: int, id_role: int, username: str, password: str, nama: str) -> tuple[bool, str]:
+
+    # Validasi 1: ID harus ada di dalam daftar
+    if id_user not in daftar_user:
+        return False, f"Gagal Ubah: User dengan ID {id_user} tidak ditemukan"
+
+    # Menghilangkan spasi lebih di awal atau akhir teks
+    username_bersih: str = username.strip()
+    password_bersih: str = password.strip()
+    nama_bersih: str = nama.strip()
+
+    # Validasi 2: Semua isian tidak boleh kosong
+    if not username_bersih or not password_bersih or not nama_bersih:
+        return False, "Gagal Ubah: Username, password, dan nama tidak boleh kosong."
+
+    # Validasi 3: Role harus terdaftar
+    if not core_role.id_ada(id_role):
+        return False, f"Gagal Ubah: Role dengan ID {id_role} tidak ditemukan"
+
+    # Validasi 4: Periksa apakah username sudah dipakai user lain
+    for id in daftar_user:
+        if id != id_user:
+            if str(daftar_user[id]["username"]).lower() == username_bersih.lower():
+                return False, f"Gagal Ubah: Username {username_bersih} sudah digunakan oleh ID {id}"
+
+    # Simpan perubahan setelah semua validasi lolos
+    daftar_user[id_user] = {
+        "id_role": id_role,
+        "username": username_bersih,
+        "password": password_bersih,
+        "nama": nama_bersih,
+    }
+
+    # Perbarui file json
+    simpan_data(daftar_user)
+
+    return True, f"User dengan ID {id_user} berhasil diperbarui."
+
+
+def hapus_user(id_user: int) -> tuple[bool, str]:
+    # Validasi: ID harus ada di dalam daftar
+    if id_user not in daftar_user:
+        return False, f"Gagal Hapus: User dengan ID {id_user} tidak ditemukan."
+
+    # Menghapus data di dictionary dengan keyword 'del'
+    nama_terhapus = daftar_user[id_user]["nama"]
+    del daftar_user[id_user]
+
+    # Perbarui file json
+    simpan_data(daftar_user)
+
+    return True, f"User {nama_terhapus} ID({id_user}) berhasil dihapus."
