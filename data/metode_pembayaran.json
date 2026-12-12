@@ -1,0 +1,10 @@
+{
+    "1": {
+        "keterangan": "Tunai",
+        "beban_persen": 0
+    },
+    "2": {
+        "keterangan": "Qris",
+        "beban_persen": 0
+    }
+}

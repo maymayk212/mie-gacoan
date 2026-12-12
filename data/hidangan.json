@@ -1,200 +1,200 @@
-  {
-  "1": {
-    "id_kategori": 1,
-    "nama_hidangan": "Mie Suit",
-    "deskripsi": "Varian mie Suit (tidak ada pilihan level pedas di papan menu)",
-    "harga_dasar": 10500,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "2": {
-    "id_kategori": 1,
-    "nama_hidangan": "Mie Hompimpa",
-    "deskripsi": "Varian mie Hompimpa dengan pilihan level pedas 1-4 atau 6-8",
-    "harga_dasar": 10500,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "3": {
-    "id_kategori": 1,
-    "nama_hidangan": "Mie Gacoan",
-    "deskripsi": "Mie andalan Gacoan dengan pilihan level pedas 0-4 atau 6-8",
-    "harga_dasar": 10500,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "4": {
-    "id_kategori": 2,
-    "nama_hidangan": "Siomay",
-    "deskripsi": "Dimsum siomay",
-    "harga_dasar": 9500,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "5": {
-    "id_kategori": 2,
-    "nama_hidangan": "Udang Rambutan",
-    "deskripsi": "Dimsum udang varian Rambutan",
-    "harga_dasar": 9500,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "6": {
-    "id_kategori": 2,
-    "nama_hidangan": "Udang Keju",
-    "deskripsi": "Dimsum udang dengan keju",
-    "harga_dasar": 9500,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "7": {
-    "id_kategori": 2,
-    "nama_hidangan": "Lumpia Udang",
-    "deskripsi": "Lumpia berisi udang",
-    "harga_dasar": 9500,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "8": {
-    "id_kategori": 2,
-    "nama_hidangan": "Pangsit Goreng",
-    "deskripsi": "Pangsit yang digoreng",
-    "harga_dasar": 10500,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "9": {
-    "id_kategori": 3,
-    "nama_hidangan": "Es Gobak Sodor",
-    "deskripsi": "Minuman es varian signature Gacoan",
-    "harga_dasar": 9500,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "10": {
-    "id_kategori": 3,
-    "nama_hidangan": "Es Teklek",
-    "deskripsi": "Minuman es varian signature Gacoan",
-    "harga_dasar": 6400,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "11": {
-    "id_kategori": 3,
-    "nama_hidangan": "Es Sluku Bathok",
-    "deskripsi": "Minuman es varian signature Gacoan",
-    "harga_dasar": 9500,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "12": {
-    "id_kategori": 3,
-    "nama_hidangan": "Es Petak Umpet",
-    "deskripsi": "Minuman es varian signature Gacoan",
-    "harga_dasar": 9500,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "13": {
-    "id_kategori": 3,
-    "nama_hidangan": "Mineral",
-    "deskripsi": "Air mineral",
-    "harga_dasar": 4500,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "14": {
-    "id_kategori": 3,
-    "nama_hidangan": "Lemon Tea",
-    "deskripsi": "Teh dengan lemon",
-    "harga_dasar": 6400,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "15": {
-    "id_kategori": 3,
-    "nama_hidangan": "Milo",
-    "deskripsi": "Minuman cokelat malt Milo",
-    "harga_dasar": 8600,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "16": {
-    "id_kategori": 3,
-    "nama_hidangan": "Orange",
-    "deskripsi": "Minuman jeruk",
-    "harga_dasar": 5400,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "17": {
-    "id_kategori": 3,
-    "nama_hidangan": "Es Tea",
-    "deskripsi": "Es teh",
-    "harga_dasar": 4500,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "18": {
-    "id_kategori": 3,
-    "nama_hidangan": "Tea Tarik",
-    "deskripsi": "Teh tarik",
-    "harga_dasar": 6800,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "19": {
-    "id_kategori": 3,
-    "nama_hidangan": "Vanilla Latte",
-    "deskripsi": "Minuman latte rasa vanila",
-    "harga_dasar": 8600,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "20": {
-    "id_kategori": 3,
-    "nama_hidangan": "Thai Tea",
-    "deskripsi": "Teh Thailand",
-    "harga_dasar": 8600,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "21": {
-    "id_kategori": 3,
-    "nama_hidangan": "Thai Green Tea",
-    "deskripsi": "Teh hijau Thailand",
-    "harga_dasar": 8600,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  },
-  "22": {
-    "id_kategori": 3,
-    "nama_hidangan": "Es Coklat",
-    "deskripsi": "Minuman cokelat dingin",
-    "harga_dasar": 8600,
-    "recommended": false,
-    "best_seller": false,
-    "active": true
-  }
+{
+    "1": {
+        "id_kategori": 1,
+        "nama_hidangan": "Mie Suit",
+        "deskripsi": "Varian mie Suit (tidak ada pilihan level pedas di papan menu)",
+        "harga_dasar": 10500,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "2": {
+        "id_kategori": 1,
+        "nama_hidangan": "Mie Hompimpa",
+        "deskripsi": "Varian mie Hompimpa dengan pilihan level pedas 1-4 atau 6-8",
+        "harga_dasar": 10500,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "3": {
+        "id_kategori": 1,
+        "nama_hidangan": "Mie Gacoan",
+        "deskripsi": "Mie andalan Gacoan dengan pilihan level pedas 0-4 atau 6-8",
+        "harga_dasar": 10500,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "4": {
+        "id_kategori": 2,
+        "nama_hidangan": "Siomay",
+        "deskripsi": "Dimsum siomay",
+        "harga_dasar": 9500,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "5": {
+        "id_kategori": 2,
+        "nama_hidangan": "Udang Rambutan",
+        "deskripsi": "Dimsum udang varian Rambutan",
+        "harga_dasar": 9500,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "6": {
+        "id_kategori": 2,
+        "nama_hidangan": "Udang Keju",
+        "deskripsi": "Dimsum udang dengan keju",
+        "harga_dasar": 9500,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "7": {
+        "id_kategori": 2,
+        "nama_hidangan": "Lumpia Udang",
+        "deskripsi": "Lumpia berisi udang",
+        "harga_dasar": 9500,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "8": {
+        "id_kategori": 2,
+        "nama_hidangan": "Pangsit Goreng",
+        "deskripsi": "Pangsit yang digoreng",
+        "harga_dasar": 10500,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "9": {
+        "id_kategori": 3,
+        "nama_hidangan": "Es Gobak Sodor",
+        "deskripsi": "Minuman es varian signature Gacoan",
+        "harga_dasar": 9500,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "10": {
+        "id_kategori": 3,
+        "nama_hidangan": "Es Teklek",
+        "deskripsi": "Minuman es varian signature Gacoan",
+        "harga_dasar": 6400,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "11": {
+        "id_kategori": 3,
+        "nama_hidangan": "Es Sluku Bathok",
+        "deskripsi": "Minuman es varian signature Gacoan",
+        "harga_dasar": 9500,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "12": {
+        "id_kategori": 3,
+        "nama_hidangan": "Es Petak Umpet",
+        "deskripsi": "Minuman es varian signature Gacoan",
+        "harga_dasar": 9500,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "13": {
+        "id_kategori": 3,
+        "nama_hidangan": "Mineral",
+        "deskripsi": "Air mineral",
+        "harga_dasar": 4500,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "14": {
+        "id_kategori": 3,
+        "nama_hidangan": "Lemon Tea",
+        "deskripsi": "Teh dengan lemon",
+        "harga_dasar": 6400,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "15": {
+        "id_kategori": 3,
+        "nama_hidangan": "Milo",
+        "deskripsi": "Minuman cokelat malt Milo",
+        "harga_dasar": 8600,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "16": {
+        "id_kategori": 3,
+        "nama_hidangan": "Orange",
+        "deskripsi": "Minuman jeruk",
+        "harga_dasar": 5400,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "17": {
+        "id_kategori": 3,
+        "nama_hidangan": "Es Tea",
+        "deskripsi": "Es teh",
+        "harga_dasar": 4500,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "18": {
+        "id_kategori": 3,
+        "nama_hidangan": "Tea Tarik",
+        "deskripsi": "Teh tarik",
+        "harga_dasar": 6800,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "19": {
+        "id_kategori": 3,
+        "nama_hidangan": "Vanilla Latte",
+        "deskripsi": "Minuman latte rasa vanila",
+        "harga_dasar": 8600,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "20": {
+        "id_kategori": 3,
+        "nama_hidangan": "Thai Tea",
+        "deskripsi": "Teh Thailand",
+        "harga_dasar": 8600,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "21": {
+        "id_kategori": 3,
+        "nama_hidangan": "Thai Green Tea",
+        "deskripsi": "Teh hijau Thailand",
+        "harga_dasar": 8600,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    },
+    "22": {
+        "id_kategori": 3,
+        "nama_hidangan": "Es Coklat",
+        "deskripsi": "Minuman cokelat dingin",
+        "harga_dasar": 8600,
+        "recommended": false,
+        "best_seller": false,
+        "active": true
+    }
 }

@@ -1,70 +1,180 @@
-from . import core
-from kategori import core as kategori_core
+"""Tampilan modul Hidangan (hanya print dan input)."""
+import utils
+from hidangan import core
+from kategori import core as core_kategori
+from kategori import view as view_kategori
 
-def nama_kategori(id_kategori):
-    for k in kategori_core.load():
-        if k["id"] == id_kategori:
-            return k["nama"]
-    return "-"
+tipe_rincian = dict[str, int | str | bool]
+tipe_hidangan = dict[int, tipe_rincian]
 
-def tampil():
-    data = core.load()
+# Mengubah True/False menjadi teks Ya/Tidak
+def teks_ya_tidak(nilai: bool) -> str:
+    return "Ya" if nilai else "Tidak"
+
+# Mengubah angka menjadi format rupiah, contoh 10500 -> Rp10.500
+def format_rupiah(nilai: int) -> str:
+    return "Rp" + f"{nilai:,}".replace(",", ".")
+
+
+# Mengambil nama kategori dari ID kategori
+def nama_kategori(id_kategori: int) -> str:
+    info, _ = core_kategori.cari_kategori_id(id_kategori)
+    if not info:
+        return "-"
+    return info["nama_kategori"]
+
+
+def tampilkan_daftar_hidangan(data: tipe_hidangan) -> None:
+
+    print("\nDAFTAR HIDANGAN:")
+    print(f"{'ID':<3} | {'Kategori':<10} | {'Nama Hidangan':<20} | {'Harga Dasar':>11} | "
+          f"{'Rec':^5} | {'Best':^5} | {'Aktif':^5}")
+    print("-" * 81)
+
     if not data:
-        print("Belum ada data hidangan.")
+        print("Data hidangan masih kosong.")
         return
-    for d in data:
-        print(f"{d['id']}. {d['nama']} | Rp{d['harga']:,} | {nama_kategori(d['id_kategori'])}")
 
-def tampil_kategori():
-    for k in kategori_core.load():
-        print(f"  {k['id']}. {k['nama']}")
+    for id in data:
+        info = data[id]
+        print(f"{id:<3} | {nama_kategori(info['id_kategori']):<10} | {info['nama_hidangan']:<20} | "
+              f"{format_rupiah(info['harga_dasar']):>11} | {teks_ya_tidak(info['recommended']):^5} | "
+              f"{teks_ya_tidak(info['best_seller']):^5} | {teks_ya_tidak(info['active']):^5}")
 
-def menu():
+
+def tampilkan_detail_hidangan(id_data: int, info: tipe_rincian) -> None:
+
+    print(f"\nDetail Hidangan ID {id_data}:")
+    print(f"- Kategori      : {nama_kategori(info['id_kategori'])} (ID {info['id_kategori']})")
+    print(f"- Nama Hidangan : {info['nama_hidangan']}")
+    print(f"- Deskripsi     : {info['deskripsi']}")
+    print(f"- Harga Dasar   : {format_rupiah(info['harga_dasar'])}")
+    print(f"- Recommended   : {teks_ya_tidak(info['recommended'])}")
+    print(f"- Best Seller   : {teks_ya_tidak(info['best_seller'])}")
+    print(f"- Aktif         : {teks_ya_tidak(info['active'])}")
+
+
+# Meminta semua isian data dari pengguna, hasilnya dikirim ke core
+def input_hidangan() -> tuple:
+
+    # Menampilkan daftar kategori supaya mudah memilih ID kategori
+    view_kategori.tampilkan_daftar_kategori(core_kategori.ambil_semua_kategori())
+
+    id_kategori: int = utils.input_angka("\nMasukkan ID kategori: ")
+    nama_hidangan: str = input("Masukkan nama hidangan: ")
+    deskripsi: str = input("Masukkan deskripsi (boleh kosong): ")
+    harga_dasar: int = utils.input_angka("Masukkan harga dasar (Rp): ")
+    recommended: bool = utils.input_ya_tidak("Recommended? (y/n): ")
+    best_seller: bool = utils.input_ya_tidak("Best seller? (y/n): ")
+    active: bool = utils.input_ya_tidak("Aktif dijual? (y/n): ")
+    return (id_kategori, nama_hidangan, deskripsi, harga_dasar,
+            recommended, best_seller, active)
+
+
+def tampilkan_menu_hidangan() -> None:
+
     while True:
-        print("\n=== Hidangan ===")
-        print("1. Lihat\n2. Tambah\n3. Ubah\n4. Hapus\n0. Kembali")
-        pilih = input("Pilih: ").strip()
+        print("\n=== MENU KELOLA HIDANGAN ===")
+        print("1. Tampilkan Semua")
+        print("2. Cari berdasarkan ID")
+        print("3. Cari berdasarkan Nama Hidangan")
+        print("4. Tambah")
+        print("5. Ubah")
+        print("6. Hapus")
+        print("0. Kembali ke Menu Utama")
 
-        if pilih == "1":
-            tampil()
+        pilihan: str = input("Pilih menu (0-6): ").strip()
 
-        elif pilih == "2":
-            if not kategori_core.load():
-                print("Isi data Kategori dulu sebelum tambah hidangan.")
+        # Tampilkan semua
+        if pilihan == "1":
+            utils.bersihkan_layar()
+            tampilkan_daftar_hidangan(core.ambil_semua_hidangan())
+
+        # Cari berdasarkan ID
+        elif pilihan == "2":
+            utils.bersihkan_layar()
+            tampilkan_daftar_hidangan(core.ambil_semua_hidangan())
+            id_cari: int = utils.input_angka("\nMasukkan ID: ")
+
+            utils.bersihkan_layar()
+            hasil, pesan = core.cari_hidangan_id(id_cari)
+
+            if not hasil:
+                print(f"\n{pesan}")
+            else:
+                tampilkan_detail_hidangan(id_cari, hasil)
+
+        # Cari berdasarkan Nama Hidangan
+        elif pilihan == "3":
+            utils.bersihkan_layar()
+            tampilkan_daftar_hidangan(core.ambil_semua_hidangan())
+            kata: str = input("\nMasukkan nama hidangan yang dicari: ")
+
+            utils.bersihkan_layar()
+            hasil, pesan = core.cari_hidangan_nama(kata)
+
+            if not hasil:
+                print(f"\n{pesan}")
+            else:
+                tampilkan_daftar_hidangan(hasil)
+
+        # Tambah
+        elif pilihan == "4":
+            utils.bersihkan_layar()
+            tampilkan_daftar_hidangan(core.ambil_semua_hidangan())
+
+            data_baru = input_hidangan()
+
+            utils.bersihkan_layar()
+            sukses, pesan = core.tambah_hidangan(*data_baru)
+            print(f"\n{pesan}")
+
+            if sukses:
+                tampilkan_daftar_hidangan(core.ambil_semua_hidangan())
+
+        # Ubah
+        elif pilihan == "5":
+            utils.bersihkan_layar()
+            tampilkan_daftar_hidangan(core.ambil_semua_hidangan())
+
+            id_ubah: int = utils.input_angka("\nMasukkan ID yang ingin diubah: ")
+            hasil_cek, pesan_cek = core.cari_hidangan_id(id_ubah)
+
+            if not hasil_cek:
+                utils.bersihkan_layar()
+                print(f"\n{pesan_cek}")
                 continue
-            nama = input("Nama hidangan: ").strip()
-            try:
-                harga = int(input("Harga: "))
-                print("Pilih kategori:")
-                tampil_kategori()
-                id_kat = int(input("ID kategori: "))
-            except ValueError:
-                print("Harga dan ID harus berupa angka.")
-                continue
-            print("Berhasil ditambah." if core.tambah(nama, harga, id_kat) else "ID kategori tidak ditemukan.")
 
-        elif pilih == "3":
-            tampil()
-            try:
-                id_ = int(input("ID yang diubah: "))
-                nama = input("Nama baru: ").strip()
-                harga = int(input("Harga baru: "))
-            except ValueError:
-                print("Input harus angka untuk ID dan harga.")
-                continue
-            print("Berhasil diubah." if core.ubah(id_, nama, harga) else "ID tidak ditemukan.")
+            print("Masukkan data baru:")
+            data_baru = input_hidangan()
 
-        elif pilih == "4":
-            tampil()
-            try:
-                id_ = int(input("ID yang dihapus: "))
-            except ValueError:
-                print("ID harus angka.")
-                continue
-            print("Berhasil dihapus." if core.hapus(id_) else "ID tidak ditemukan.")
+            utils.bersihkan_layar()
+            sukses, pesan = core.ubah_hidangan(id_ubah, *data_baru)
+            print(f"\n{pesan}")
 
-        elif pilih == "0":
+            if sukses:
+                tampilkan_daftar_hidangan(core.ambil_semua_hidangan())
+
+        # Hapus
+        elif pilihan == "6":
+            utils.bersihkan_layar()
+            tampilkan_daftar_hidangan(core.ambil_semua_hidangan())
+
+            id_hapus: int = utils.input_angka("\nMasukkan ID yang ingin dihapus: ")
+
+            utils.bersihkan_layar()
+            sukses, pesan = core.hapus_hidangan(id_hapus)
+            print(f"\n{pesan}")
+
+            if sukses:
+                tampilkan_daftar_hidangan(core.ambil_semua_hidangan())
+
+        # Kembali ke menu utama
+        elif pilihan == "0":
+            utils.bersihkan_layar()
             break
+
+        # Tidak sesuai pilihan menu
         else:
-            print("Pilihan tidak valid.")
-            
+            utils.bersihkan_layar()
+            print("Pilihan tidak valid, silakan masukkan angka 0-6.")

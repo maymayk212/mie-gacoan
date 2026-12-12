@@ -1,0 +1,58 @@
+{
+    "1": {
+        "id_kategori_penyajian": 1,
+        "id_kategori_persentase": 1
+    },
+    "2": {
+        "id_kategori_penyajian": 1,
+        "id_kategori_persentase": 2
+    },
+    "3": {
+        "id_kategori_penyajian": 1,
+        "id_kategori_persentase": 3
+    },
+    "4": {
+        "id_kategori_penyajian": 1,
+        "id_kategori_persentase": 5
+    },
+    "5": {
+        "id_kategori_penyajian": 1,
+        "id_kategori_persentase": 6
+    },
+    "6": {
+        "id_kategori_penyajian": 2,
+        "id_kategori_persentase": 1
+    },
+    "7": {
+        "id_kategori_penyajian": 2,
+        "id_kategori_persentase": 2
+    },
+    "8": {
+        "id_kategori_penyajian": 2,
+        "id_kategori_persentase": 3
+    },
+    "9": {
+        "id_kategori_penyajian": 2,
+        "id_kategori_persentase": 6
+    },
+    "10": {
+        "id_kategori_penyajian": 3,
+        "id_kategori_persentase": 1
+    },
+    "11": {
+        "id_kategori_penyajian": 3,
+        "id_kategori_persentase": 2
+    },
+    "12": {
+        "id_kategori_penyajian": 3,
+        "id_kategori_persentase": 3
+    },
+    "13": {
+        "id_kategori_penyajian": 3,
+        "id_kategori_persentase": 4
+    },
+    "14": {
+        "id_kategori_penyajian": 3,
+        "id_kategori_persentase": 6
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "1": {
+        "nama_kategori": "Noodle",
+        "is_hidangan": true
+    },
+    "2": {
+        "nama_kategori": "Dimsum",
+        "is_hidangan": true
+    },
+    "3": {
+        "nama_kategori": "Beverage",
+        "is_hidangan": true
+    }
+}
