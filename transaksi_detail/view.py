@@ -31,3 +31,59 @@ def tampilkan_detail_satu(id_detail: int, info: tipe_rincian) -> None:
     print(f"- Harga Jual   : {info['harga_jual']}")
     print(f"- Jumlah       : {info['qty']}")
     print(f"- Sub Total    : {info['sub_total']}")
+
+
+def tampilkan_menu_detail() -> None:
+
+    while True:
+        print("\n=== MENU KELOLA DETAIL TRANSAKSI ===")
+        print("1. Tampilkan Semua")
+        print("2. Cari berdasarkan ID")
+        print("3. Cari berdasarkan ID Transaksi")
+        print("0. Kembali ke Menu Utama")
+
+        pilihan: str = input("Pilih menu (0-3): ").strip()
+
+        # Tampilkan semua
+        if pilihan == "1":
+            utils.bersihkan_layar()
+            tampilkan_daftar_detail(core.ambil_semua_detail())
+
+        # Cari berdasarkan ID
+        elif pilihan == "2":
+            utils.bersihkan_layar()
+            tampilkan_daftar_detail(core.ambil_semua_detail())
+            id_cari: int = utils.input_angka("\nMasukkan ID: ")
+
+            utils.bersihkan_layar()
+            hasil, pesan = core.cari_detail_id(id_cari)
+
+            if not hasil:
+                print(f"\n{pesan}")
+            else:
+                tampilkan_detail_satu(id_cari, hasil)
+
+        # Cari berdasarkan ID transaksi
+        elif pilihan == "3":
+            utils.bersihkan_layar()
+            tampilkan_daftar_detail(core.ambil_semua_detail())
+            id_transaksi: int = utils.input_angka("\nMasukkan ID Transaksi: ")
+
+            utils.bersihkan_layar()
+            hasil_transaksi, pesan = core.cari_detail_transaksi(id_transaksi)
+
+            if not hasil_transaksi:
+                print(f"\n{pesan}")
+            else:
+                tampilkan_daftar_detail(hasil_transaksi)
+                print(f"\nTotal sub total transaksi {id_transaksi}: {core.jumlah_sub_total(id_transaksi)}")
+
+        # Kembali ke menu utama
+        elif pilihan == "0":
+            utils.bersihkan_layar()
+            break
+
+        # Tidak sesuai pilihan menu
+        else:
+            utils.bersihkan_layar()
+            print("Pilihan tidak valid, silakan masukkan angka 0-3.")
