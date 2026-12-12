@@ -7,6 +7,9 @@ from user import core
 tipe_rincian = dict[str, str | int]
 tipe_user = dict[int, tipe_rincian]
 
+# ID user yang sedang login, diisi saat login berhasil (None jika belum login)
+id_user_aktif: int | None = None
+
 
 def ambil_nama_role(id_role: int) -> str:
 
@@ -38,20 +41,28 @@ def tampilkan_detail_user(id_user: int, info: tipe_rincian) -> None:
     print(f"- Role     : {ambil_nama_role(int(info['id_role']))}")
 
 
-# Mengembalikan True jika boleh masuk ke menu utama
-def tampilkan_login() -> bool:
+# Mengembalikan data user yang login (dict berisi id, id_role, username, nama) atau None jika batal
+def tampilkan_login() -> tipe_rincian | None:
 
-    # Jika belum ada user sama sekali, login dilewati agar tidak terkunci
+    global id_user_aktif
+
+    # Jika belum ada user sama sekali, dibuatkan akun admin bawaan lalu tetap minta login
+    pesan_awal: str = ""
     if not core.ambil_semua_user():
-        return True
+        sukses_awal, pesan_awal = core.buat_admin_awal()
+        if not sukses_awal:
+            print(f"\n{pesan_awal}")
+            return None
 
     utils.bersihkan_layar()
+    if pesan_awal:
+        print(f"\n{pesan_awal}")
     while True:
         print("\n=== LOGIN KASIR MIE GACOAN ===")
         username: str = input("Username (0 untuk keluar): ").strip()
 
         if username == "0":
-            return False
+            return None
 
         password: str = input("Password: ")
 
@@ -60,7 +71,9 @@ def tampilkan_login() -> bool:
         print(f"\n{pesan}")
 
         if info:
-            return True
+            data_sesi: tipe_rincian = core.ambil_data_sesi(info)
+            id_user_aktif = int(data_sesi["id"])
+            return data_sesi
 
 
 def tampilkan_menu_user() -> None:
@@ -164,7 +177,7 @@ def tampilkan_menu_user() -> None:
             id_hapus: int = utils.input_angka("\nMasukkan ID yang ingin dihapus: ")
 
             utils.bersihkan_layar()
-            sukses, pesan = core.hapus_user(id_hapus)
+            sukses, pesan = core.hapus_user(id_hapus, id_user_aktif)
             print(f"\n{pesan}")
 
             if sukses:

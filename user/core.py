@@ -112,6 +112,101 @@ def login(username: str, password: str) -> tuple[tipe_rincian | None, str]:
     return None, "Username atau password salah."
 
 
+# Mengecek apakah data user memiliki role admin (dilihat dari nama role)
+def adalah_admin(info: tipe_rincian | None) -> bool:
+
+    if not info:
+        return False
+
+    try:
+        info_role, _ = core_role.cari_role_id(int(info["id_role"]))
+    except (KeyError, TypeError, ValueError):
+        return False
+    return info_role is not None and str(info_role["nama_role"]).strip().lower() == "admin"
+
+
+# Menghitung jumlah user yang berole admin
+def hitung_admin() -> int:
+
+    jumlah: int = 0
+    for info in daftar_user.values():
+        if adalah_admin(info):
+            jumlah += 1
+    return jumlah
+
+
+# Menyusun data user yang sedang login (dengan ID, tanpa password)
+def ambil_data_sesi(info: tipe_rincian) -> tipe_rincian:
+
+    id_sesi: int = 0
+    for id_user, data in daftar_user.items():
+        if data is info:
+            id_sesi = id_user
+            break
+
+    return {
+        "id": id_sesi,
+        "id_role": info["id_role"],
+        "username": info["username"],
+        "nama": info["nama"],
+    }
+
+
+# Mencari ID role bernama admin, None jika belum ada
+def cari_id_role_admin() -> int | None:
+
+    for id_role, info in core_role.ambil_semua_role().items():
+        if str(info["nama_role"]).strip().lower() == "admin":
+            return id_role
+    return None
+
+
+# Memastikan role admin ada (ID 1 jika masih kosong), mengembalikan ID-nya atau None jika gagal
+def siapkan_role_admin() -> int | None:
+
+    id_admin: int | None = cari_id_role_admin()
+    if id_admin is not None:
+        return id_admin
+
+    # Role admin belum ada: dibuat dengan ID 1, jika gagal disimpan data dikembalikan seperti semula
+    if not core_role.id_ada(1):
+        core_role.daftar_role[1] = {"nama_role": "admin"}
+        if not core_role.simpan_data(core_role.daftar_role):
+            del core_role.daftar_role[1]
+            return None
+        return 1
+
+    # ID 1 sudah dipakai role lain: pakai ID otomatis dari modul role
+    sukses, _ = core_role.tambah_role("admin")
+    return cari_id_role_admin() if sukses else None
+
+
+# Membuat akun admin bawaan jika data user kosong, supaya login tidak dilewati
+def buat_admin_awal() -> tuple[bool, str]:
+
+    if daftar_user:
+        return True, "Data user sudah ada."
+
+    id_role_admin: int | None = siapkan_role_admin()
+    if id_role_admin is None:
+        return False, "Gagal Tambah: Role admin tidak bisa disiapkan"
+
+    # Isi akun sama persis seperti data bawaan di user.json
+    daftar_user[1] = {
+        "id_role": id_role_admin,
+        "username": "admin",
+        "password": "admin",
+        "nama": "Admin Contoh",
+    }
+
+    # Perbarui file json, jika gagal data dikembalikan seperti semula
+    if not simpan_data(daftar_user):
+        del daftar_user[1]
+        return False, "Gagal Tambah: Akun admin bawaan tidak bisa disimpan ke file JSON"
+
+    return True, "Data user kosong, akun admin bawaan dibuat (username: admin, password: admin)."
+
+
 # Menambahkan data baru yang diterima dari view
 def tambah_user(id_role: int, username: str, password: str, nama: str) -> tuple[bool, str]:
 
@@ -200,10 +295,18 @@ def ubah_user(id_user: int, id_role: int, username: str, password: str, nama: st
     return True, f"User dengan ID {id_user} berhasil diperbarui."
 
 
-def hapus_user(id_user: int) -> tuple[bool, str]:
-    # Validasi: ID harus ada di dalam daftar
+def hapus_user(id_user: int, id_user_aktif: int | None = None) -> tuple[bool, str]:
+    # Validasi 1: ID harus ada di dalam daftar
     if id_user not in daftar_user:
         return False, f"Gagal Hapus: User dengan ID {id_user} tidak ditemukan."
+
+    # Validasi 2: Akun yang sedang login tidak boleh dihapus
+    if id_user == id_user_aktif:
+        return False, "Gagal Hapus: Akun yang sedang login tidak boleh dihapus."
+
+    # Validasi 3: User terakhir yang berole admin tidak boleh dihapus
+    if adalah_admin(daftar_user[id_user]) and hitung_admin() <= 1:
+        return False, "Gagal Hapus: User terakhir yang berole admin tidak boleh dihapus."
 
     # Menghapus data di dictionary dengan keyword 'del'
     info: tipe_rincian = daftar_user[id_user]
