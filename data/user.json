@@ -1,0 +1,14 @@
+{
+    "1": {
+        "id_role": 1,
+        "username": "admin",
+        "password": "admin",
+        "nama": "Admin Contoh"
+    },
+    "2": {
+        "id_role": 2,
+        "username": "kasir01",
+        "password": "kasir01",
+        "nama": "Kasir Contoh"
+    }
+}
