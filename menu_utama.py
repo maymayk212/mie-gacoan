@@ -15,7 +15,7 @@ def menu_utama() -> None:
     # Daftar menu: (nama menu, fungsi menu modul)
     daftar_menu = [
         ("Kategori Persentase", kategori_persentase_view.menu),
-        ("Transaksi", transaksi_view.menu),
+        #("Transaksi", transaksi_view.menu),
         ("Hidangan", hidangan_view.menu),
         ("Kategori", kategori_view.menu),
         ("Metode Pembayaran", metode_pembayaran_view.menu),
