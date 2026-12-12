@@ -3,7 +3,6 @@ import math
 import os
 
 from hidangan import core as hidangan_core
-from kategori_persentase import core as persentase_core
 from persentase_penyajian import core as penyajian_core
 
 
@@ -13,6 +12,10 @@ tipe_detail = dict[int, tipe_rincian]
 
 # Konstanta nama file json dan lokasinya
 FILE_JSON: str = "data/transaksi_detail.json"
+
+# Batas jumlah (qty) pesanan per hidangan
+QTY_MIN: int = 1
+QTY_MAX: int = 999
 
 
 # Simpan data ke file JSON
@@ -107,7 +110,13 @@ def jumlah_sub_total(id_transaksi: int) -> int:
 
 # Menjumlahkan persen per kategori perhitungan untuk satu kategori penyajian
 # Hasil: {id_kategori_perhitungan: total persen}, contoh {1: 61.12, 2: 20.0}
+# Satu-satunya tempat yang membaca modul Kategori Persentase (milik Tamam), dimuat saat dibutuhkan saja
 def ambil_persen_per_perhitungan(id_kategori_penyajian: int) -> tuple[dict[int, float], str]:
+
+    try:
+        from kategori_persentase import core as persentase_core
+    except ImportError:
+        return {}, "Modul kategori persentase belum tersedia."
 
     # Relasi penyajian -> persentase diambil dari modul Persentase Penyajian
     relasi, pesan = penyajian_core.cari_persentase_penyajian_penyajian(id_kategori_penyajian)
@@ -157,21 +166,87 @@ def hitung_harga_jual(id_hidangan: int, id_kategori_penyajian: int) -> tuple[int
     return math.floor(harga + 0.5), "Harga jual berhasil dihitung."
 
 
-# Menambahkan detail transaksi baru yang diterima dari view
-def tambah_detail(id_transaksi: int, id_kategori_penyajian: int, id_hidangan: int, qty: int) -> tuple[bool, str]:
+# Memuat modul transaksi (milik Tamam) saat dibutuhkan saja, None jika belum ada
+# Semua akses ke modul transaksi hanya lewat fungsi ini
+def muat_modul_transaksi():
+    try:
+        from transaksi import core as core_transaksi
+    except ImportError:
+        return None
+    return core_transaksi
 
-    # Validasi 1: ID transaksi dan jumlah harus lebih dari 0
+
+# Mengecek apakah modul transaksi ada dan bisa dibaca datanya
+# Dipakai view: jika False, ID kategori penyajian harus diinput manual
+def transaksi_tersedia() -> bool:
+
+    core_transaksi = muat_modul_transaksi()
+    if core_transaksi is None:
+        return False
+    return hasattr(core_transaksi, "cari_transaksi_id") or hasattr(core_transaksi, "ambil_semua_transaksi")
+
+
+# Mencari data transaksi di modul Transaksi, hasilnya (data, pesan)
+# Jika modul transaksi belum ada atau tidak bisa dibaca, hasilnya (None, "") dan validasi dilewati
+def cari_transaksi(id_transaksi: int) -> tuple[dict | None, str]:
+
+    core_transaksi = muat_modul_transaksi()
+    if core_transaksi is None:
+        return None, ""
+
+    pesan_tidak_ada: str = f"Transaksi dengan ID {id_transaksi} tidak ditemukan"
+
+    # Pengecekan ID memakai id_ada jika modul transaksi menyediakannya
+    if hasattr(core_transaksi, "id_ada") and not core_transaksi.id_ada(id_transaksi):
+        return None, pesan_tidak_ada
+
+    # Data transaksi dibaca lewat fungsi pencarian yang ada di modul transaksi
+    if hasattr(core_transaksi, "cari_transaksi_id"):
+        data, _ = core_transaksi.cari_transaksi_id(id_transaksi)
+    elif hasattr(core_transaksi, "ambil_semua_transaksi"):
+        data = core_transaksi.ambil_semua_transaksi().get(id_transaksi)
+    else:
+        return None, ""
+
+    if data is None:
+        return None, pesan_tidak_ada
+    return data, ""
+
+
+# Menambahkan detail transaksi baru yang diterima dari view
+# id_kategori_penyajian hanya dipakai jika modul transaksi belum ada (input manual),
+# jika modul transaksi ada maka penyajian selalu diambil dari data transaksi
+def tambah_detail(id_transaksi: int, id_kategori_penyajian: int | None, id_hidangan: int, qty: int) -> tuple[bool, str]:
+
+    # Validasi 1: ID transaksi harus lebih dari 0 dan jumlah harus dalam batas
     if id_transaksi <= 0:
         return False, "Gagal Tambah: ID transaksi harus lebih dari 0"
-    if qty <= 0:
-        return False, "Gagal Tambah: Jumlah harus lebih dari 0"
+    if not QTY_MIN <= qty <= QTY_MAX:
+        return False, f"Gagal Tambah: Jumlah harus antara {QTY_MIN} dan {QTY_MAX}"
 
-    # Validasi 2: Hidangan yang sama tidak boleh dobel di satu transaksi
+    # Validasi 2: Transaksi harus terdaftar (dilewati jika modul transaksi belum ada)
+    data_transaksi, pesan_transaksi = cari_transaksi(id_transaksi)
+    if pesan_transaksi:
+        return False, f"Gagal Tambah: {pesan_transaksi}"
+
+    # Kategori penyajian mengikuti transaksi, supaya harga sesuai jenis transaksinya
+    if data_transaksi is not None:
+        if "id_kategori_penyajian" not in data_transaksi:
+            return False, f"Gagal Tambah: Data transaksi ID {id_transaksi} tidak memiliki kategori penyajian"
+        id_kategori_penyajian = int(data_transaksi["id_kategori_penyajian"])
+
+    # Validasi 3: Kategori penyajian harus terdaftar (dari transaksi, atau input manual jika modul transaksi belum ada)
+    if id_kategori_penyajian is None:
+        return False, "Gagal Tambah: ID kategori penyajian harus diisi"
+    if not penyajian_core.penyajian_ada(id_kategori_penyajian):
+        return False, f"Gagal Tambah: Kategori penyajian dengan ID {id_kategori_penyajian} tidak ditemukan"
+
+    # Validasi 4: Hidangan yang sama tidak boleh dobel di satu transaksi
     for info in daftar_detail.values():
         if info["id_transaksi"] == id_transaksi and info["id_hidangan"] == id_hidangan:
             return False, "Gagal Tambah: Hidangan sudah ada di transaksi ini, gunakan menu ubah jumlah"
 
-    # Validasi 3: Harga jual harus berhasil dihitung
+    # Validasi 5: Harga jual harus berhasil dihitung
     harga_jual, pesan = hitung_harga_jual(id_hidangan, id_kategori_penyajian)
     if harga_jual is None:
         return False, f"Gagal Tambah: {pesan}"
@@ -208,9 +283,9 @@ def ubah_qty_detail(id_detail: int, qty_baru: int) -> tuple[bool, str]:
     if id_detail not in daftar_detail:
         return False, f"Gagal Ubah: Detail transaksi dengan ID {id_detail} tidak ditemukan"
 
-    # Validasi 2: Jumlah harus lebih dari 0
-    if qty_baru <= 0:
-        return False, "Gagal Ubah: Jumlah harus lebih dari 0"
+    # Validasi 2: Jumlah harus dalam batas
+    if not QTY_MIN <= qty_baru <= QTY_MAX:
+        return False, f"Gagal Ubah: Jumlah harus antara {QTY_MIN} dan {QTY_MAX}"
 
     # Harga jual tetap, hanya jumlah dan sub total yang dihitung ulang
     data_lama: tipe_rincian = daftar_detail[id_detail].copy()

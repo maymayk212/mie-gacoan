@@ -1,15 +1,23 @@
 import utils
+from hidangan import core as core_hidangan
 from transaksi_detail import core
 
 tipe_rincian = dict[str, int]
 tipe_detail = dict[int, tipe_rincian]
 
 
+# Mengambil nama hidangan dari modul Hidangan, "-" jika tidak ditemukan
+def ambil_nama_hidangan(id_hidangan: int) -> str:
+
+    info, _ = core_hidangan.cari_hidangan_id(id_hidangan)
+    return str(info["nama_hidangan"]) if info else "-"
+
+
 def tampilkan_daftar_detail(data: tipe_detail) -> None:
 
     print("\nDAFTAR DETAIL TRANSAKSI:")
-    print(f"{'ID':<3} | {'Transaksi':^9} | {'Hidangan':^8} | {'Harga Jual':>10} | {'Qty':>3} | {'Sub Total':>10}")
-    print("-" * 60)
+    print(f"{'ID':<3} | {'Transaksi':^9} | {'Hidangan':<22} | {'Harga Jual':>10} | {'Qty':>3} | {'Sub Total':>10}")
+    print("-" * 78)
 
     if not data:
         print("Data detail transaksi masih kosong.")
@@ -18,7 +26,7 @@ def tampilkan_daftar_detail(data: tipe_detail) -> None:
     for id in data:
         info = data[id]
         print(
-            f"{id:<3} | {info['id_transaksi']:^9} | {info['id_hidangan']:^8} | "
+            f"{id:<3} | {info['id_transaksi']:^9} | {ambil_nama_hidangan(info['id_hidangan']):<22} | "
             f"{info['harga_jual']:>10} | {info['qty']:>3} | {info['sub_total']:>10}"
         )
 
@@ -28,6 +36,7 @@ def tampilkan_detail_satu(id_detail: int, info: tipe_rincian) -> None:
     print(f"\nDetail Transaksi Detail ID {id_detail}:")
     print(f"- ID Transaksi : {info['id_transaksi']}")
     print(f"- ID Hidangan  : {info['id_hidangan']}")
+    print(f"- Nama Hidangan: {ambil_nama_hidangan(info['id_hidangan'])}")
     print(f"- Harga Jual   : {info['harga_jual']}")
     print(f"- Jumlah       : {info['qty']}")
     print(f"- Sub Total    : {info['sub_total']}")
@@ -87,7 +96,11 @@ def tampilkan_menu_detail() -> None:
             tampilkan_daftar_detail(core.ambil_semua_detail())
 
             id_transaksi_baru: int = utils.input_angka("\nMasukkan ID Transaksi: ")
-            id_penyajian: int = utils.input_angka("Masukkan ID Kategori Penyajian: ")
+
+            # Kategori penyajian otomatis mengikuti transaksi, input manual hanya jika modul transaksi belum ada
+            id_penyajian: int | None = None
+            if not core.transaksi_tersedia():
+                id_penyajian = utils.input_angka("Masukkan ID Kategori Penyajian: ")
             id_hidangan: int = utils.input_angka("Masukkan ID Hidangan: ")
             qty: int = utils.input_angka("Masukkan jumlah: ")
 
