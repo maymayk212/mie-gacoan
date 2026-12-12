@@ -98,6 +98,18 @@ def cari_role_nama(nama_role: str) -> tuple[tipe_role, str]:
         return hasil, "Data ditemukan."
 
 
+# Menghitung jumlah user yang memakai role ini
+# (modul user dimuat saat dibutuhkan saja, supaya tidak saling mengimpor)
+def hitung_user(id_role: int) -> int:
+    from user import core as core_user
+
+    jumlah: int = 0
+    for info in core_user.ambil_semua_user().values():
+        if info["id_role"] == id_role:
+            jumlah += 1
+    return jumlah
+
+
 # Menambahkan data baru yang diterima dari view
 def tambah_role(nama_role: str) -> tuple[bool, str]:
 
@@ -155,10 +167,13 @@ def ubah_role(id_role: int, nama_baru: str) -> tuple[bool, str]:
                 return False, f"Gagal Ubah: Nama role {nama_bersih} sudah digunakan oleh ID {id}"
 
     # Simpan perubahan setelah semua validasi lolos
+    nama_lama: str = daftar_role[id_role]["nama_role"]
     daftar_role[id_role]["nama_role"] = nama_bersih
 
-    # Perbarui file json
-    simpan_data(daftar_role)
+    # Perbarui file json, jika gagal data dikembalikan seperti semula
+    if not simpan_data(daftar_role):
+        daftar_role[id_role]["nama_role"] = nama_lama
+        return False, "Gagal Ubah: Data tidak bisa disimpan ke file JSON"
 
     return True, f"Role dengan ID {id_role} berhasil diperbarui."
 
@@ -168,11 +183,19 @@ def hapus_role(id_role: int) -> tuple[bool, str]:
     if id_role not in daftar_role:
         return False, f"Gagal Hapus: Role dengan ID {id_role} tidak ditemukan."
 
+    # Validasi: Role yang masih dipakai user tidak boleh dihapus
+    jumlah_user: int = hitung_user(id_role)
+    if jumlah_user > 0:
+        return False, f"Gagal Hapus: Role masih dipakai oleh {jumlah_user} user."
+
     # Menghapus data di dictionary dengan keyword 'del'
-    nama_terhapus: str = daftar_role[id_role]["nama_role"]
+    info: tipe_rincian = daftar_role[id_role]
+    nama_terhapus: str = info["nama_role"]
     del daftar_role[id_role]
 
-    # Perbarui file json
-    simpan_data(daftar_role)
+    # Perbarui file json, jika gagal data dikembalikan seperti semula
+    if not simpan_data(daftar_role):
+        daftar_role[id_role] = info
+        return False, "Gagal Hapus: Data tidak bisa disimpan ke file JSON"
 
     return True, f"Role {nama_terhapus} ID({id_role}) berhasil dihapus."
