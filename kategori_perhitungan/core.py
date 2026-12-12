@@ -98,6 +98,21 @@ def cari_perhitungan_nama(keterangan: str) -> tuple[tipe_perhitungan, str]:
         return hasil, "Data ditemukan."
 
 
+# Menghitung jumlah kategori persentase yang memakai kategori perhitungan ini
+# (modul kategori_persentase dimuat saat dibutuhkan saja; jika belum ada, dianggap 0)
+def hitung_persentase(id_perhitungan: int) -> int:
+    try:
+        from kategori_persentase import core as core_persentase
+    except ImportError:
+        return 0
+
+    jumlah: int = 0
+    for info in core_persentase.kategori_persentase.values():
+        if info["id_kategori_perhitungan"] == id_perhitungan:
+            jumlah += 1
+    return jumlah
+
+
 # Menambahkan data baru yang diterima dari view
 def tambah_perhitungan(keterangan: str) -> tuple[bool, str]:
 
@@ -170,6 +185,11 @@ def hapus_perhitungan(id_perhitungan: int) -> tuple[bool, str]:
     # Validasi: ID harus ada di dalam daftar
     if id_perhitungan not in daftar_perhitungan:
         return False, f"Gagal Hapus: Kategori perhitungan dengan ID {id_perhitungan} tidak ditemukan."
+
+    # Validasi: Kategori perhitungan yang masih dipakai kategori persentase tidak boleh dihapus
+    jumlah_persentase: int = hitung_persentase(id_perhitungan)
+    if jumlah_persentase > 0:
+        return False, f"Gagal Hapus: Kategori perhitungan masih dipakai oleh {jumlah_persentase} kategori persentase."
 
     # Menghapus data di dictionary dengan keyword 'del'
     info: tipe_rincian = daftar_perhitungan[id_perhitungan]
