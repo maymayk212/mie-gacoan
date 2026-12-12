@@ -1,28 +1,35 @@
 import utils
 from hidangan import view as hidangan_view
 from kategori import view as kategori_view
-from kategori_penyajian import view as kategori_penyajian_view
-from kategori_persentase import view as kategori_persentase_view
 from kategori_perhitungan import view as perhitungan_view
 from metode_pembayaran import view as metode_pembayaran_view
 from persentase_penyajian import view as persentase_penyajian_view
 from role import view as role_view
+from user import view as user_view
 
+# Belum dipasang karena view-nya belum punya fungsi menu (dan kategori_penyajian/view.py masih error import):
+# from kategori_penyajian import view as kategori_penyajian_view
+# from kategori_persentase import view as kategori_persentase_view
 
 
 def menu_utama() -> None:
 
+    # Harus login dulu sebelum masuk menu utama
+    if not user_view.tampilkan_login():
+        return
+
     # Daftar menu: (nama menu, fungsi menu modul)
     daftar_menu = [
-        ("Kategori Persentase", kategori_persentase_view.menu),
-        #("Transaksi", transaksi_view.menu),
-        ("Hidangan", hidangan_view.menu),
-        ("Kategori", kategori_view.menu),
-        ("Metode Pembayaran", metode_pembayaran_view.menu),
-        ("Persentase Penyajian", persentase_penyajian_view.menu),
-        ("Kategori Penyajian", kategori_penyajian_view.menu),
+        ("Hidangan", hidangan_view.tampilkan_menu_hidangan),
+        ("Kategori", kategori_view.tampilkan_menu_kategori),
         ("Kategori Perhitungan", perhitungan_view.tampilkan_menu_perhitungan),
+        ("Metode Pembayaran", metode_pembayaran_view.tampilkan_menu_metode_pembayaran),
+        ("Persentase Penyajian", persentase_penyajian_view.tampilkan_menu_persentase_penyajian),
         ("Role", role_view.tampilkan_menu_role),
+        ("User", user_view.tampilkan_menu_user),
+        # ("Kategori Penyajian", kategori_penyajian_view.tampilkan_menu_kategori_penyajian),
+        # ("Kategori Persentase", kategori_persentase_view.tampilkan_menu_kategori_persentase),
+        # ("Transaksi", transaksi_view.tampilkan_menu_transaksi),
     ]
 
     utils.bersihkan_layar()
