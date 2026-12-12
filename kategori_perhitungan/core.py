@@ -155,10 +155,13 @@ def ubah_perhitungan(id_perhitungan: int, keterangan_baru: str) -> tuple[bool, s
                 return False, f"Gagal Ubah: Keterangan {nama_bersih} sudah digunakan oleh ID {id}"
 
     # Simpan perubahan setelah semua validasi lolos
+    keterangan_lama: str = daftar_perhitungan[id_perhitungan]["keterangan"]
     daftar_perhitungan[id_perhitungan]["keterangan"] = nama_bersih
 
-    # Perbarui file json
-    simpan_data(daftar_perhitungan)
+    # Perbarui file json, jika gagal data dikembalikan seperti semula
+    if not simpan_data(daftar_perhitungan):
+        daftar_perhitungan[id_perhitungan]["keterangan"] = keterangan_lama
+        return False, "Gagal Ubah: Data tidak bisa disimpan ke file JSON"
 
     return True, f"Kategori perhitungan dengan ID {id_perhitungan} berhasil diperbarui."
 
@@ -169,10 +172,13 @@ def hapus_perhitungan(id_perhitungan: int) -> tuple[bool, str]:
         return False, f"Gagal Hapus: Kategori perhitungan dengan ID {id_perhitungan} tidak ditemukan."
 
     # Menghapus data di dictionary dengan keyword 'del'
-    nama_terhapus: str = daftar_perhitungan[id_perhitungan]["keterangan"]
+    info: tipe_rincian = daftar_perhitungan[id_perhitungan]
+    nama_terhapus: str = info["keterangan"]
     del daftar_perhitungan[id_perhitungan]
 
-    # Perbarui file json
-    simpan_data(daftar_perhitungan)
+    # Perbarui file json, jika gagal data dikembalikan seperti semula
+    if not simpan_data(daftar_perhitungan):
+        daftar_perhitungan[id_perhitungan] = info
+        return False, "Gagal Hapus: Data tidak bisa disimpan ke file JSON"
 
     return True, f"Kategori perhitungan {nama_terhapus} ID({id_perhitungan}) berhasil dihapus."
