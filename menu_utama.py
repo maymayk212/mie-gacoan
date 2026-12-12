@@ -1,18 +1,20 @@
 import utils
 from hidangan import view as hidangan_view
 from kategori import view as kategori_view
+from kategori_penyajian import view as kategori_penyajian_view
 from kategori_perhitungan import view as perhitungan_view
+from kategori_persentase import view as kategori_persentase_view
 from metode_pembayaran import view as metode_pembayaran_view
 from persentase_penyajian import view as persentase_penyajian_view
 from role import view as role_view
+from transaksi_detail import view as transaksi_detail_view
 from user import view as user_view
 
-# Belum dipasang karena view-nya belum punya fungsi menu (dan kategori_penyajian/view.py masih error import):
-# from kategori_penyajian import view as kategori_penyajian_view
-# from kategori_persentase import view as kategori_persentase_view
+# Belum dipasang karena modul Transaksi belum dibuat:
+# from transaksi import view as transaksi_view
 
 
-def menu_utama() -> None:
+def tampilkan_menu_utama() -> None:
 
     # Harus login dulu sebelum masuk menu utama
     if not user_view.tampilkan_login():
@@ -22,13 +24,14 @@ def menu_utama() -> None:
     daftar_menu = [
         ("Hidangan", hidangan_view.tampilkan_menu_hidangan),
         ("Kategori", kategori_view.tampilkan_menu_kategori),
+        ("Kategori Penyajian", kategori_penyajian_view.tampilkan_menu_kategori_penyajian),
         ("Kategori Perhitungan", perhitungan_view.tampilkan_menu_perhitungan),
+        ("Kategori Persentase", kategori_persentase_view.tampilkan_menu_kategori_persentase),
         ("Metode Pembayaran", metode_pembayaran_view.tampilkan_menu_metode_pembayaran),
         ("Persentase Penyajian", persentase_penyajian_view.tampilkan_menu_persentase_penyajian),
         ("Role", role_view.tampilkan_menu_role),
+        ("Transaksi Detail", transaksi_detail_view.tampilkan_menu_detail),
         ("User", user_view.tampilkan_menu_user),
-        # ("Kategori Penyajian", kategori_penyajian_view.tampilkan_menu_kategori_penyajian),
-        # ("Kategori Persentase", kategori_persentase_view.tampilkan_menu_kategori_persentase),
         # ("Transaksi", transaksi_view.tampilkan_menu_transaksi),
     ]
 
