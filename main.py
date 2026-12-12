@@ -1,9 +1,7 @@
-import menu_utama
+"""Titik masuk program mie-gacoan. Jalankan: python main.py"""
 
-
-def main() -> None:
-    menu_utama.tampilkan_menu_utama()
-
+from menu_utama import menu_utama
 
 if __name__ == "__main__":
-    main()
+    menu_utama()
+

@@ -1,0 +1,233 @@
+"" 
+
+Fungsi : CRUD hidangan (menu makanan/minuman).
+Data   : disimpan di file hidangan.json (satu folder dengan program ini).
+
+Contoh isi hidangan.json:
+[
+  {
+    "id": 1,
+    "nama_hidangan": "Mie Gacoan Level 1",
+    "kategori": "Mie",
+    "harga": 10000,
+    "deskripsi": "Mie pedas level 1",
+    "tersedia": true
+  }
+]
+"""
+
+import json
+import os
+
+FILE_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hidangan.json")
+
+
+# ---------- Baca / simpan file ----------
+def muat_data():
+    if not os.path.exists(FILE_JSON):
+        return []
+    try:
+        with open(FILE_JSON, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except json.JSONDecodeError:
+        print("Peringatan: hidangan.json rusak/kosong, memakai data kosong.")
+        return []
+
+
+def simpan_data(data):
+    with open(FILE_JSON, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+
+
+# ---------- Helper ----------
+def rupiah(angka):
+    return "Rp{:,.0f}".format(angka).replace(",", ".")
+
+
+def id_baru(data):
+    return max((d["id"] for d in data), default=0) + 1
+
+
+def cari_by_id(data, id_):
+    return next((d for d in data if d["id"] == id_), None)
+
+
+def input_wajib(prompt):
+    while True:
+        teks = input(prompt).strip()
+        if teks:
+            return teks
+        print("Tidak boleh kosong.")
+
+
+def input_harga(prompt):
+    while True:
+        try:
+            harga = float(input(prompt).replace(".", "").replace(",", "."))
+            if harga >= 0:
+                return int(harga) if harga.is_integer() else harga
+            print("Harga tidak boleh negatif.")
+        except ValueError:
+            print("Masukkan angka yang valid.")
+
+
+def input_id(prompt="ID hidangan: "):
+    try:
+        return int(input(prompt))
+    except ValueError:
+        print("ID harus angka.")
+        return None
+
+
+# ---------- CRUD ----------
+def tambah():
+    data = muat_data()
+    nama = input_wajib("Nama hidangan : ")
+    if any(d["nama_hidangan"].lower() == nama.lower() for d in data):
+        print("Gagal: nama hidangan sudah ada.")
+        return
+
+    hidangan = {
+        "id": id_baru(data),
+        "nama_hidangan": nama,
+        "kategori": input_wajib("Kategori      : "),
+        "harga": input_harga("Harga (Rp)    : "),
+        "deskripsi": input("Deskripsi     : ").strip(),
+        "tersedia": True,
+    }
+    data.append(hidangan)
+    simpan_data(data)
+    print("Hidangan berhasil ditambahkan.")
+
+
+def tampil(data=None):
+    data = muat_data() if data is None else data
+    if not data:
+        print("Belum ada data hidangan.")
+        return
+
+    print(f"\n{'ID':<4}{'Nama Hidangan':<28}{'Kategori':<14}{'Harga':<12}Status")
+    print("-" * 68)
+    for d in data:
+        status = "Tersedia" if d["tersedia"] else "Habis"
+        print(
+            f"{d['id']:<4}{d['nama_hidangan'][:26]:<28}{d['kategori'][:12]:<14}"
+            f"{rupiah(d['harga']):<12}{status}"
+        )
+
+
+def ubah():
+    data = muat_data()
+    tampil(data)
+    if not data:
+        return
+
+    id_ = input_id("\nID yang diubah: ")
+    item = cari_by_id(data, id_) if id_ is not None else None
+    if not item:
+        print("ID tidak ditemukan.")
+        return
+
+    print("(kosongkan untuk tidak mengubah)")
+    nama = input(f"Nama hidangan [{item['nama_hidangan']}]: ").strip()
+    if nama and any(
+        d["nama_hidangan"].lower() == nama.lower() and d["id"] != id_ for d in data
+    ):
+        print("Gagal: nama hidangan sudah dipakai.")
+        return
+    if nama:
+        item["nama_hidangan"] = nama
+
+    kategori = input(f"Kategori [{item['kategori']}]: ").strip()
+    if kategori:
+        item["kategori"] = kategori
+
+    harga = input(f"Harga [{item['harga']}]: ").strip()
+    if harga:
+        try:
+            item["harga"] = float(harga.replace(".", "").replace(",", "."))
+            if item["harga"].is_integer():
+                item["harga"] = int(item["harga"])
+        except ValueError:
+            print("Harga tidak valid, tidak diubah.")
+
+    deskripsi = input(f"Deskripsi [{item['deskripsi'] or '-'}]: ").strip()
+    if deskripsi:
+        item["deskripsi"] = deskripsi
+
+    simpan_data(data)
+    print("Data berhasil diubah.")
+
+
+def ubah_ketersediaan():
+    data = muat_data()
+    tampil(data)
+    if not data:
+        return
+
+    id_ = input_id("\nID hidangan: ")
+    item = cari_by_id(data, id_) if id_ is not None else None
+    if not item:
+        print("ID tidak ditemukan.")
+        return
+
+    item["tersedia"] = not item["tersedia"]
+    simpan_data(data)
+    print(f"{item['nama_hidangan']} sekarang: {'Tersedia' if item['tersedia'] else 'Habis'}")
+
+
+def hapus():
+    data = muat_data()
+    tampil(data)
+    if not data:
+        return
+
+    id_ = input_id("\nID yang dihapus: ")
+    item = cari_by_id(data, id_) if id_ is not None else None
+    if not item:
+        print("ID tidak ditemukan.")
+        return
+
+    if input(f"Hapus '{item['nama_hidangan']}'? (y/n): ").lower() != "y":
+        print("Dibatalkan.")
+        return
+
+    data.remove(item)
+    simpan_data(data)
+    print("Hidangan dihapus.")
+
+
+def cari():
+    kata = input_wajib("Cari nama / kategori: ").lower()
+    hasil = [
+        d for d in muat_data()
+        if kata in d["nama_hidangan"].lower() or kata in d["kategori"].lower()
+    ]
+    if hasil:
+        tampil(hasil)
+    else:
+        print("Data tidak ditemukan.")
+
+
+# ---------- Menu ----------
+def menu():
+    aksi = {
+        "1": tambah, "2": tampil, "3": ubah,
+        "4": ubah_ketersediaan, "5": hapus, "6": cari,
+    }
+    while True:
+        print(
+            "\n=== HIDANGAN ===\n"
+            "1. Tambah\n2. Tampilkan\n3. Ubah\n"
+            "4. Ubah ketersediaan (tersedia/habis)\n5. Hapus\n6. Cari\n0. Keluar"
+        )
+        pilih = input("Pilih menu: ").strip()
+        if pilih == "0":
+            print("Selesai.")
+            break
+        fungsi = aksi.get(pilih)
+        fungsi() if fungsi else print("Pilihan tidak valid.")
+
+
+if __name__ == "__main__":
+    menu()
