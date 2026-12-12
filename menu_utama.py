@@ -1,17 +1,52 @@
+import importlib
+
 import utils
-from hidangan import view as hidangan_view
-from kategori import view as kategori_view
-from kategori_penyajian import view as kategori_penyajian_view
-from kategori_perhitungan import view as perhitungan_view
-from kategori_persentase import view as kategori_persentase_view
-from metode_pembayaran import view as metode_pembayaran_view
-from persentase_penyajian import view as persentase_penyajian_view
-from role import view as role_view
-from transaksi_detail import view as transaksi_detail_view
 from user import view as user_view
 
-# Belum dipasang karena modul Transaksi belum dibuat:
-# from transaksi import view as transaksi_view
+# Daftar modul: (nama menu, nama package, nama fungsi menu di view)
+DAFTAR_MODUL: list[tuple[str, str, str]] = [
+    ("Hidangan", "hidangan", "tampilkan_menu_hidangan"),
+    ("Kategori", "kategori", "tampilkan_menu_kategori"),
+    ("Kategori Penyajian", "kategori_penyajian", "tampilkan_menu_kategori_penyajian"),
+    ("Kategori Perhitungan", "kategori_perhitungan", "tampilkan_menu_perhitungan"),
+    ("Kategori Persentase", "kategori_persentase", "tampilkan_menu_kategori_persentase"),
+    ("Metode Pembayaran", "metode_pembayaran", "tampilkan_menu_metode_pembayaran"),
+    ("Persentase Penyajian", "persentase_penyajian", "tampilkan_menu_persentase_penyajian"),
+    ("Role", "role", "tampilkan_menu_role"),
+    ("Transaksi", "transaksi", "tampilkan_menu_transaksi"),
+    ("Transaksi Detail", "transaksi_detail", "tampilkan_menu_detail"),
+    ("User", "user", "tampilkan_menu_user"),
+]
+
+
+# Memuat fungsi menu sebuah modul, hasilnya (fungsi, alasan gagal)
+# Modul yang belum dibuat atau masih error tidak boleh mematikan program
+def muat_menu_modul(nama_package: str, nama_fungsi: str):
+
+    try:
+        modul_view = importlib.import_module(f"{nama_package}.view")
+    except ModuleNotFoundError as kesalahan:
+        # Hanya dianggap "belum dibuat" jika yang hilang adalah modulnya sendiri
+        if kesalahan.name is not None and kesalahan.name.split(".")[0] == nama_package:
+            return None, "belum dibuat"
+        return None, f"error import ({kesalahan})"
+    except Exception as kesalahan:
+        return None, f"error ({type(kesalahan).__name__})"
+
+    fungsi = getattr(modul_view, nama_fungsi, None)
+    if not callable(fungsi):
+        return None, "menu belum lengkap"
+    return fungsi, ""
+
+
+# Membuat daftar menu: (nama menu, fungsi menu atau None, alasan jika tidak tersedia)
+def susun_daftar_menu() -> list[tuple[str, object, str]]:
+
+    hasil: list[tuple[str, object, str]] = []
+    for nama_menu, nama_package, nama_fungsi in DAFTAR_MODUL:
+        fungsi, alasan = muat_menu_modul(nama_package, nama_fungsi)
+        hasil.append((nama_menu, fungsi, alasan))
+    return hasil
 
 
 def tampilkan_menu_utama() -> None:
@@ -20,29 +55,24 @@ def tampilkan_menu_utama() -> None:
     if not user_view.tampilkan_login():
         return
 
-    # Daftar menu: (nama menu, fungsi menu modul)
-    daftar_menu = [
-        ("Hidangan", hidangan_view.tampilkan_menu_hidangan),
-        ("Kategori", kategori_view.tampilkan_menu_kategori),
-        ("Kategori Penyajian", kategori_penyajian_view.tampilkan_menu_kategori_penyajian),
-        ("Kategori Perhitungan", perhitungan_view.tampilkan_menu_perhitungan),
-        ("Kategori Persentase", kategori_persentase_view.tampilkan_menu_kategori_persentase),
-        ("Metode Pembayaran", metode_pembayaran_view.tampilkan_menu_metode_pembayaran),
-        ("Persentase Penyajian", persentase_penyajian_view.tampilkan_menu_persentase_penyajian),
-        ("Role", role_view.tampilkan_menu_role),
-        ("Transaksi Detail", transaksi_detail_view.tampilkan_menu_detail),
-        ("User", user_view.tampilkan_menu_user),
-        # ("Transaksi", transaksi_view.tampilkan_menu_transaksi),
-    ]
+    # Dimuat sekali, supaya modul yang sudah selesai otomatis muncul tanpa mengubah file ini
+    daftar_menu = susun_daftar_menu()
 
     utils.bersihkan_layar()
     while True:
         print("\n=== MENU UTAMA MIE GACOAN ===")
         for nomor, menu in enumerate(daftar_menu, start=1):
-            print(f"{nomor}. {menu[0]}")
+            keterangan: str = "" if menu[1] else f"  [{menu[2]}]"
+            print(f"{nomor}. {menu[0]}{keterangan}")
         print("0. Keluar")
 
-        pilihan: str = input("Pilih menu: ").strip()
+        # Ctrl+C atau input terputus dianggap keluar, bukan error
+        try:
+            pilihan: str = input("Pilih menu: ").strip()
+        except (KeyboardInterrupt, EOFError):
+            utils.bersihkan_layar()
+            print("\nProgram dihentikan. Sampai jumpa!")
+            break
 
         # Keluar dari program
         if pilihan == "0":
@@ -52,8 +82,23 @@ def tampilkan_menu_utama() -> None:
 
         # Membuka menu modul sesuai nomor
         elif pilihan.isdigit() and 1 <= int(pilihan) <= len(daftar_menu):
+            nama_menu, fungsi_menu, alasan = daftar_menu[int(pilihan) - 1]
             utils.bersihkan_layar()
-            daftar_menu[int(pilihan) - 1][1]()
+
+            # Modul belum tersedia: beri tahu, program tetap jalan
+            if fungsi_menu is None:
+                print(f"Menu {nama_menu} belum tersedia ({alasan}).")
+                continue
+
+            # Error tak terduga di dalam modul tidak boleh mematikan seluruh program
+            try:
+                fungsi_menu()
+            except (KeyboardInterrupt, EOFError):
+                utils.bersihkan_layar()
+                print("Kembali ke menu utama.")
+            except Exception as kesalahan:
+                utils.bersihkan_layar()
+                print(f"Terjadi kesalahan di menu {nama_menu}: {type(kesalahan).__name__}: {kesalahan}")
 
         # Tidak sesuai pilihan menu
         else:
