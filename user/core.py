@@ -184,6 +184,7 @@ def ubah_user(id_user: int, id_role: int, username: str, password: str, nama: st
                 return False, f"Gagal Ubah: Username {username_bersih} sudah digunakan oleh ID {id}"
 
     # Simpan perubahan setelah semua validasi lolos
+    data_lama: tipe_rincian = daftar_user[id_user]
     daftar_user[id_user] = {
         "id_role": id_role,
         "username": username_bersih,
@@ -191,8 +192,10 @@ def ubah_user(id_user: int, id_role: int, username: str, password: str, nama: st
         "nama": nama_bersih,
     }
 
-    # Perbarui file json
-    simpan_data(daftar_user)
+    # Perbarui file json, jika gagal data dikembalikan seperti semula
+    if not simpan_data(daftar_user):
+        daftar_user[id_user] = data_lama
+        return False, "Gagal Ubah: Data tidak bisa disimpan ke file JSON"
 
     return True, f"User dengan ID {id_user} berhasil diperbarui."
 
@@ -203,10 +206,13 @@ def hapus_user(id_user: int) -> tuple[bool, str]:
         return False, f"Gagal Hapus: User dengan ID {id_user} tidak ditemukan."
 
     # Menghapus data di dictionary dengan keyword 'del'
-    nama_terhapus = daftar_user[id_user]["nama"]
+    info: tipe_rincian = daftar_user[id_user]
+    nama_terhapus: str = str(info["nama"])
     del daftar_user[id_user]
 
-    # Perbarui file json
-    simpan_data(daftar_user)
+    # Perbarui file json, jika gagal data dikembalikan seperti semula
+    if not simpan_data(daftar_user):
+        daftar_user[id_user] = info
+        return False, "Gagal Hapus: Data tidak bisa disimpan ke file JSON"
 
     return True, f"User {nama_terhapus} ID({id_user}) berhasil dihapus."
