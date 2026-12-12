@@ -1,36 +1,22 @@
-import utils
-from kategori_perhitungan import view as view_perhitungan
-from role import view as view_role
+"""Menu utama mie-gacoan."""
+
+from hidangan import view as hidangan_view
+from kategori import view as kategori_view
+from kategori_penyajian import view as kategori_penyajian_view
+from kategori_persentase import view as kategori_persentase_view
+from metode_pembayaran import view as metode_pembayaran_view
+from persentase_penyajian import view as persentase_penyajian_view
+from shared.helpers import jalankan_menu
+from transaksi import view as transaksi_view
 
 
-def tampilkan_menu_utama() -> None:
-
-    utils.bersihkan_layar()
-    while True:
-        print("\n=== KASIR MIE GACOAN ===")
-        print("1. Kelola Kategori Perhitungan")
-        print("2. Kelola Role")
-        print("0. Keluar")
-
-        pilihan: str = input("Pilih menu: ").strip()
-
-        # Kelola Kategori Perhitungan
-        if pilihan == "1":
-            utils.bersihkan_layar()
-            view_perhitungan.tampilkan_menu_perhitungan()
-
-        # Kelola Role
-        elif pilihan == "2":
-            utils.bersihkan_layar()
-            view_role.tampilkan_menu_role()
-
-        # Keluar dari program
-        elif pilihan == "0":
-            utils.bersihkan_layar()
-            print("Terima kasih, sampai jumpa!")
-            break
-
-        # Tidak sesuai pilihan menu
-        else:
-            utils.bersihkan_layar()
-            print("Pilihan tidak valid.")
+def menu_utama():
+    jalankan_menu("MENU UTAMA MIE GACOAN", [
+        ("Kategori Persentase", kategori_persentase_view.menu),
+        ("Transaksi", transaksi_view.menu),
+        ("Hidangan", hidangan_view.menu),
+        ("Kategori", kategori_view.menu),
+        ("Metode Pembayaran", metode_pembayaran_view.menu),
+        ("Persentase Penyajian", persentase_penyajian_view.menu),
+        ("Kategori Penyajian", kategori_penyajian_view.menu),
+    ])
