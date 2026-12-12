@@ -1,6 +1,7 @@
 import importlib
 
 import utils
+from user import core as user_core
 from user import view as user_view
 
 # Daftar modul: (nama menu, nama package, nama fungsi menu di view)
@@ -17,6 +18,10 @@ DAFTAR_MODUL: list[tuple[str, str, str]] = [
     ("Transaksi Detail", "transaksi_detail", "tampilkan_menu_detail"),
     ("User", "user", "tampilkan_menu_user"),
 ]
+
+
+# Package modul yang hanya boleh dibuka oleh role admin
+MODUL_KHUSUS_ADMIN: tuple[str, ...] = ("user", "role")
 
 
 # Memuat fungsi menu sebuah modul, hasilnya (fungsi, alasan gagal)
@@ -52,7 +57,8 @@ def susun_daftar_menu() -> list[tuple[str, object, str]]:
 def tampilkan_menu_utama() -> None:
 
     # Harus login dulu sebelum masuk menu utama
-    if not user_view.tampilkan_login():
+    pengguna = user_view.tampilkan_login()
+    if pengguna is None:
         return
 
     # Dimuat sekali, supaya modul yang sudah selesai otomatis muncul tanpa mengubah file ini
@@ -83,7 +89,13 @@ def tampilkan_menu_utama() -> None:
         # Membuka menu modul sesuai nomor
         elif pilihan.isdigit() and 1 <= int(pilihan) <= len(daftar_menu):
             nama_menu, fungsi_menu, alasan = daftar_menu[int(pilihan) - 1]
+            nama_package: str = DAFTAR_MODUL[int(pilihan) - 1][1]
             utils.bersihkan_layar()
+
+            # Menu User dan Role hanya untuk admin, role lain ditolak
+            if nama_package in MODUL_KHUSUS_ADMIN and not user_core.adalah_admin(pengguna):
+                print(f"Akses ditolak. Menu {nama_menu} hanya dapat dibuka oleh admin.")
+                continue
 
             # Modul belum tersedia: beri tahu, program tetap jalan
             if fungsi_menu is None:
