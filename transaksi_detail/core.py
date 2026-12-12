@@ -50,3 +50,51 @@ def muat_data() -> tipe_detail:
 
 # Variable yang berisi daftar detail transaksi -> dimuat dari file json
 daftar_detail: tipe_detail = muat_data()
+
+
+# Mengambil semua data detail untuk ditampilkan ke view
+def ambil_semua_detail() -> tipe_detail:
+    return daftar_detail
+
+
+# Mengembalikan satu data detail ke view berdasarkan ID detail
+def cari_detail_id(id_detail: int) -> tuple[tipe_rincian | None, str]:
+
+    # Penyajian hasil pencarian
+    if id_detail not in daftar_detail:
+        return None, f"Detail transaksi dengan ID {id_detail} tidak ditemukan."
+    else:
+        return daftar_detail[id_detail], "Data ditemukan."
+
+
+# Mengambil semua detail milik satu transaksi (dipakai modul Transaksi)
+def ambil_detail_transaksi(id_transaksi: int) -> tipe_detail:
+
+    hasil: tipe_detail = {}
+    for id in daftar_detail:
+        info: tipe_rincian = daftar_detail[id]
+        if info["id_transaksi"] == id_transaksi:
+            hasil[id] = info
+    return hasil
+
+
+# Mengembalikan detail milik satu transaksi ke view beserta pesannya
+def cari_detail_transaksi(id_transaksi: int) -> tuple[tipe_detail, str]:
+
+    hasil: tipe_detail = ambil_detail_transaksi(id_transaksi)
+
+    # Penyajian hasil pencarian, baik ditemukan atau tidak
+    if not hasil:
+        return {}, f"Tidak ada detail untuk transaksi ID {id_transaksi}."
+    else:
+        return hasil, "Data ditemukan."
+
+
+# Menjumlahkan sub total satu transaksi (dipakai modul Transaksi)
+def jumlah_sub_total(id_transaksi: int) -> int:
+
+    total: int = 0
+    detail_transaksi: tipe_detail = ambil_detail_transaksi(id_transaksi)
+    for id in detail_transaksi:
+        total += detail_transaksi[id]["sub_total"]
+    return total
