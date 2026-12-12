@@ -199,3 +199,46 @@ def tambah_detail(id_transaksi: int, id_kategori_penyajian: int, id_hidangan: in
         return False, "Gagal Tambah: Data tidak bisa disimpan ke file JSON"
 
     return True, f"Detail transaksi berhasil ditambahkan dengan ID {id_baru}."
+
+
+# Mengubah jumlah pesanan dari data yang diterima view
+def ubah_qty_detail(id_detail: int, qty_baru: int) -> tuple[bool, str]:
+
+    # Validasi 1: ID harus ada di dalam daftar
+    if id_detail not in daftar_detail:
+        return False, f"Gagal Ubah: Detail transaksi dengan ID {id_detail} tidak ditemukan"
+
+    # Validasi 2: Jumlah harus lebih dari 0
+    if qty_baru <= 0:
+        return False, "Gagal Ubah: Jumlah harus lebih dari 0"
+
+    # Harga jual tetap, hanya jumlah dan sub total yang dihitung ulang
+    data_lama: tipe_rincian = daftar_detail[id_detail].copy()
+    daftar_detail[id_detail]["qty"] = qty_baru
+    daftar_detail[id_detail]["sub_total"] = daftar_detail[id_detail]["harga_jual"] * qty_baru
+
+    # Perbarui file json, jika gagal data dikembalikan seperti semula
+    if not simpan_data(daftar_detail):
+        daftar_detail[id_detail] = data_lama
+        return False, "Gagal Ubah: Data tidak bisa disimpan ke file JSON"
+
+    return True, f"Detail transaksi dengan ID {id_detail} berhasil diperbarui."
+
+
+# Menghapus satu detail transaksi berdasarkan ID detail
+def hapus_detail(id_detail: int) -> tuple[bool, str]:
+
+    # Validasi: ID harus ada di dalam daftar
+    if id_detail not in daftar_detail:
+        return False, f"Gagal Hapus: Detail transaksi dengan ID {id_detail} tidak ditemukan."
+
+    # Menghapus data di dictionary dengan keyword 'del'
+    info: tipe_rincian = daftar_detail[id_detail]
+    del daftar_detail[id_detail]
+
+    # Perbarui file json, jika gagal data dikembalikan seperti semula
+    if not simpan_data(daftar_detail):
+        daftar_detail[id_detail] = info
+        return False, "Gagal Hapus: Data tidak bisa disimpan ke file JSON"
+
+    return True, f"Detail transaksi ID({id_detail}) berhasil dihapus."
