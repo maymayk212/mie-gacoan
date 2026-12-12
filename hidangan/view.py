@@ -1,27 +1,33 @@
 """Tampilan modul Hidangan (hanya print dan input)."""
 import utils
 from hidangan import core
-from kategori import core as core_kategori
-from kategori import view as view_kategori
 
 tipe_rincian = dict[str, int | str | bool]
 tipe_hidangan = dict[int, tipe_rincian]
 
+
 # Mengubah True/False menjadi teks Ya/Tidak
 def teks_ya_tidak(nilai: bool) -> str:
     return "Ya" if nilai else "Tidak"
+
 
 # Mengubah angka menjadi format rupiah, contoh 10500 -> Rp10.500
 def format_rupiah(nilai: int) -> str:
     return "Rp" + f"{nilai:,}".replace(",", ".")
 
 
-# Mengambil nama kategori dari ID kategori
-def nama_kategori(id_kategori: int) -> str:
-    info, _ = core_kategori.cari_kategori_id(id_kategori)
-    if not info:
-        return "-"
-    return info["nama_kategori"]
+# Menampilkan kategori yang boleh dipilih untuk hidangan (dari core hidangan)
+def tampilkan_pilihan_kategori() -> None:
+
+    print("\nKATEGORI HIDANGAN:")
+    pilihan = core.ambil_kategori_hidangan()
+
+    if not pilihan:
+        print("Belum ada kategori hidangan.")
+        return
+
+    for id in pilihan:
+        print(f"{id}. {pilihan[id]}")
 
 
 def tampilkan_daftar_hidangan(data: tipe_hidangan) -> None:
@@ -37,15 +43,15 @@ def tampilkan_daftar_hidangan(data: tipe_hidangan) -> None:
 
     for id in data:
         info = data[id]
-        print(f"{id:<3} | {nama_kategori(info['id_kategori']):<10} | {info['nama_hidangan']:<20} | "
+        print(f"{id:<3} | {core.ambil_nama_kategori(info['id_kategori']):<10} | {info['nama_hidangan']:<20} | "
               f"{format_rupiah(info['harga_dasar']):>11} | {teks_ya_tidak(info['recommended']):^5} | "
               f"{teks_ya_tidak(info['best_seller']):^5} | {teks_ya_tidak(info['active']):^5}")
 
 
-def tampilkan_detail_hidangan(id_data: int, info: tipe_rincian) -> None:
+def tampilkan_detail_hidangan(id_hidangan: int, info: tipe_rincian) -> None:
 
-    print(f"\nDetail Hidangan ID {id_data}:")
-    print(f"- Kategori      : {nama_kategori(info['id_kategori'])} (ID {info['id_kategori']})")
+    print(f"\nDetail Hidangan ID {id_hidangan}:")
+    print(f"- Kategori      : {core.ambil_nama_kategori(info['id_kategori'])} (ID {info['id_kategori']})")
     print(f"- Nama Hidangan : {info['nama_hidangan']}")
     print(f"- Deskripsi     : {info['deskripsi']}")
     print(f"- Harga Dasar   : {format_rupiah(info['harga_dasar'])}")
@@ -57,8 +63,8 @@ def tampilkan_detail_hidangan(id_data: int, info: tipe_rincian) -> None:
 # Meminta semua isian data dari pengguna, hasilnya dikirim ke core
 def input_hidangan() -> tuple:
 
-    # Menampilkan daftar kategori supaya mudah memilih ID kategori
-    view_kategori.tampilkan_daftar_kategori(core_kategori.ambil_semua_kategori())
+    # Menampilkan kategori hidangan supaya mudah memilih ID kategori
+    tampilkan_pilihan_kategori()
 
     id_kategori: int = utils.input_angka("\nMasukkan ID kategori: ")
     nama_hidangan: str = input("Masukkan nama hidangan: ")
@@ -108,15 +114,15 @@ def tampilkan_menu_hidangan() -> None:
         elif pilihan == "3":
             utils.bersihkan_layar()
             tampilkan_daftar_hidangan(core.ambil_semua_hidangan())
-            kata: str = input("\nMasukkan nama hidangan yang dicari: ")
+            nama_cari: str = input("\nMasukkan nama hidangan yang dicari: ")
 
             utils.bersihkan_layar()
-            hasil, pesan = core.cari_hidangan_nama(kata)
+            hasil_nama, pesan = core.cari_hidangan_nama(nama_cari)
 
-            if not hasil:
+            if not hasil_nama:
                 print(f"\n{pesan}")
             else:
-                tampilkan_daftar_hidangan(hasil)
+                tampilkan_daftar_hidangan(hasil_nama)
 
         # Tambah
         elif pilihan == "4":
@@ -138,18 +144,18 @@ def tampilkan_menu_hidangan() -> None:
             tampilkan_daftar_hidangan(core.ambil_semua_hidangan())
 
             id_ubah: int = utils.input_angka("\nMasukkan ID yang ingin diubah: ")
-            hasil_cek, pesan_cek = core.cari_hidangan_id(id_ubah)
 
-            if not hasil_cek:
+            # Pastikan ID ada sebelum pengguna mengisi data baru
+            if not core.id_ada(id_ubah):
                 utils.bersihkan_layar()
-                print(f"\n{pesan_cek}")
+                print(f"\nHidangan dengan ID {id_ubah} tidak ditemukan.")
                 continue
 
             print("Masukkan data baru:")
-            data_baru = input_hidangan()
+            data_ubah = input_hidangan()
 
             utils.bersihkan_layar()
-            sukses, pesan = core.ubah_hidangan(id_ubah, *data_baru)
+            sukses, pesan = core.ubah_hidangan(id_ubah, *data_ubah)
             print(f"\n{pesan}")
 
             if sukses:
@@ -178,3 +184,4 @@ def tampilkan_menu_hidangan() -> None:
         else:
             utils.bersihkan_layar()
             print("Pilihan tidak valid, silakan masukkan angka 0-6.")
+            
