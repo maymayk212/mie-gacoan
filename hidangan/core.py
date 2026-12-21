@@ -259,3 +259,4 @@ def hapus_hidangan(id_hidangan: int) -> tuple[bool, str]:
         return False, "Gagal Hapus: Data tidak bisa disimpan ke file JSON"
 
     return True, f"Hidangan {nama_terhapus} ID({id_hidangan}) berhasil dihapus."
+# Modul hidangan: logika tambah, ubah, hapus, dan cari data
