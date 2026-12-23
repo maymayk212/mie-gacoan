@@ -1,0 +1,47 @@
+{
+    "1": {
+        "no_transaksi": "TR-DI-20261209-001",
+        "tanggal": "2026-12-09",
+        "waktu": "10:12:34",
+        "id_user": 2,
+        "id_kategori_penyajian": 1,
+        "total_transaksi": 49142.0,
+        "total_biaya_layanan": 2702.81,
+        "total_pajak_restoran": 5184.48,
+        "total_bayar": 57029.29,
+        "id_metode_pembayaran": 1,
+        "uang": 57029.29,
+        "kembalian": 0.0,
+        "laba_kotor": 57029.29
+    },
+    "3": {
+        "no_transaksi": "TR-OO-20261209-003",
+        "tanggal": "2026-12-09",
+        "waktu": "11:02:05",
+        "id_user": 2,
+        "id_kategori_penyajian": 3,
+        "total_transaksi": 36736.0,
+        "total_biaya_layanan": 0.0,
+        "total_pajak_restoran": 3673.6,
+        "total_bayar": 40409.6,
+        "id_metode_pembayaran": 2,
+        "uang": 40409.6,
+        "kembalian": 0.0,
+        "laba_kotor": 40409.6
+    },
+    "4": {
+        "no_transaksi": "1",
+        "tanggal": "2026-12-23",
+        "waktu": "17:57:20",
+        "id_user": 3,
+        "id_kategori_penyajian": 1,
+        "total_transaksi": 1.0,
+        "total_biaya_layanan": 1.0,
+        "total_pajak_restoran": 3.0,
+        "total_bayar": 5.0,
+        "id_metode_pembayaran": 3,
+        "uang": 1.0,
+        "kembalian": -4.0,
+        "laba_kotor": 5.0
+    }
+}

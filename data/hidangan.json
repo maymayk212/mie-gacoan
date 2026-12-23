@@ -214,5 +214,14 @@
         "recommended": false,
         "best_seller": false,
         "active": true
+    },
+    "25": {
+        "id_kategori": 1,
+        "nama_hidangan": "kdkw k d",
+        "deskripsi": "",
+        "harga_dasar": 2,
+        "recommended": false,
+        "best_seller": false,
+        "active": false
     }
 }
